@@ -15,7 +15,9 @@ import { fileURLToPath } from 'node:url';
 // live.105: moved to the unsaved-changes bar's commit (bundle 2026.11.21.5: the live rule's conflict and save bullets),
 // then to its follow-up (91a36b84: the save bullet a pointer only)
 // live.106: moved to the drift commit (bundle 2026.11.21.6: the live rule's no change / drift / verify bullet)
-export const REF_COMMIT = 'a843e353';
+// live.107: moved to bundle 2026.11.22.1's commit (9536189c: the module-structure skill's example folder and the theme
+// frames' note in neutral words)
+export const REF_COMMIT = '9536189c';
 export const BUNDLE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 let made;
