@@ -18,8 +18,8 @@ import { fileURLToPath } from 'node:url';
 // live.107: moved to bundle 2026.11.22.1's commit (9536189c: the module-structure skill's example folder and the theme
 // frames' note in neutral words)
 // live.111: moved to bundle 2026.11.22.2's commit (6bdb2ed8: the live rule's test app bullet and the durable-tests
-// skill's clean-seed lines)
-export const REF_COMMIT = '6bdb2ed8';
+// skill's clean-seed lines), then to bundle 2026.11.22.3's (67667721: the test app's log in the rule and the live edits)
+export const REF_COMMIT = '67667721';
 export const BUNDLE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 let made;
