@@ -171,7 +171,12 @@ test('live mxcodr-live.md: the full suite is a proposal with count, estimate and
   assert.match(lr, /run `\.\/mxcodr-live tests affected` instead/);
   assert.match(lr, /Its last line, `affected: N run, N passed, 0 failed \(M not selected\)`, is the\n  result to report; `tests status` shows the latest result of every test across runs, not this run/);
   assert.match(lr, /While you\n  work on a test, run only that test \(`\.\/mxcodr-live tests run <file>:<line>` or `--grep`\), never whole spec\n  files; once `tests affected` is green, run no broader Playwright run unless the person asks\. Never run\n  Playwright itself \(Studio Pro has no npm, so `npx` fails here\): always through `\.\/mxcodr-live tests`\./);
-  assert.match(lr, /deploy a model saved since the last deploy first \(one `app run`; when it fails nothing\n  runs\), stop after 2 failures, and list each failed test with its error lines, screenshot and error context:\n  read those instead of running the test again to see the error/);
+  // live.111: no deploy of Studio Pro's run first: the suite runs on a test app of its own
+  assert.match(lr, /Both run on a test app made from the model as Studio Pro saved it \(above\), stop after 2 failures, and list\n  each failed test with its error lines, screenshot and error context: read those instead of running the test\n  again to see the error/);
+  assert.match(lr, /\*\*The suite runs on a test app of its own\.\*\*/);
+  assert.match(lr, /empty database plus the app's after-startup data\*\*, new\n  for every run and deleted after it: the person's database never gets test data/);
+  assert.match(lr, /`hint: the test database starts empty: create the data this\n  test needs at its start`/);
+  assert.match(lr, /`--on-studio-pro` runs against Studio Pro's run instead, and the\n  test data then stays in the person's database: only when the person asks for it/);
   assert.match(lr, /plus one smoke test per spec file \(`--thorough`: all\)/);
   assert.match(lr, /only when its own code \(or the file's shared code, or a helper it imports\) changed since\n  it last ran, committed or not/);
   assert.match(lr, /propose the full suite to the person with the line `tests affected` prints \(how many\n  tests, about how long, when it last ran whole\)/);

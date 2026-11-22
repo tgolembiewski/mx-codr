@@ -1,6 +1,6 @@
 # mx-codr harness (v2, skills only)
 
-Bundle **2026.11.22.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.32.0** (`PIN`). The design is
+Bundle **2026.11.22.2** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.32.0** (`PIN`). The design is
 `docs/plans/open/plan-harness-v2-skills-only.md` (owner decision 2026-10-31: the gate goes).
 
 - Live mode (2026-11-05, same bundle 2026.11.05.2, nothing changes for file mode): the Studio Pro extension
@@ -10,6 +10,14 @@ Bundle **2026.11.22.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.32
   (the release digests of the pinned mxcli, which the extension's setup checks its download against). A file-mode install
   writes byte for byte what it did: 321 files over 12 agent and coverage combinations (rule files, skills, test kit, film recorder, coverage check; re-measured for stage 4, and again for stage 4c's films) compared with the committed
   bundle, 0 differ. See *Live mode* below.
+- 2026.11.22.2 (2026-11-22, extension live.111): **the suite runs on a test app of its own.** The live rule
+  (`templates/live.md`) says that `./mxcodr-live tests run|affected|film` and the Tests tab boot a copy of what Studio
+  Pro saved with an empty database plus the app's after-startup data, deleted after the run, so the person's database
+  never gets test data; the kit's `oql()` reads the test app during the run; a test creates what it needs at its start,
+  and a failure on an empty list, drop-down or count of 0 comes with the hint `the test database starts empty: create
+  the data this test needs at its start`; `--on-studio-pro` (test data stays in the person's database) only when the
+  person asks. A test run no longer starts or deploys Studio Pro's run. The `durable-tests` skill's clean-seed rule
+  says the same in four lines. Nothing in file mode changes.
 - 2026.11.22.1 (2026-11-22, extension live.107, Marketplace preparation): neutral example names only. The
   module-structure skill's example folder tree starts at `Billing/`, the five theme frames' control-height note names
   "a test app", and a comment in `overlay/lib/live.mjs` names a neutral spec file. No rule, check or installed
