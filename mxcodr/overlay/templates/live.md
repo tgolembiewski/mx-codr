@@ -117,12 +117,14 @@ before you start. The pane shows the list as a step bar above the chat.
   first and wait up to 10 minutes for it: give the command a 10-minute timeout. A test run needs no Studio Pro run
   (below). Updating a running app (`app run`) is not asked. On `not started: the person chose not to run the app
   now` (exit 3), do not run it again unasked: tell them what is ready to test. No answer, or no pane to ask: the same.
-- When `app run` fails, a page shows an error, or a test fails on something the server did, read the app's
-  console: `./mxcodr-live logs --since 5m --level warning` (`--tail 200`, `--follow` while you reproduce it;
-  with the app stopped it shows the run's files under `deployment/log/`).
-- After you ran the app or the tests, check what the running app logged: `./mxcodr-live logs --errors --since-turn`
-  (each error once, with its count and the app's own frames). Fix the real ones; an error a test provoked on purpose
-  (a validation message) needs nothing. Nothing pushes these errors to you, in the Chat or the Terminal: run the command yourself.
+- When `app run` fails or a page shows an error, read the app's console: `./mxcodr-live logs --since 5m --level
+  warning` (`--tail 200`, `--follow` while you reproduce it; with the app stopped it shows the run's files under
+  `deployment/log/`). When a test of `./mxcodr-live tests` fails on something the server did, read the test app's
+  log instead: `.mxcodr/tests/runtime.log` (the last run's; `logs` reads Studio Pro's run, not the test app).
+- After you ran the app, check what the running app logged: `./mxcodr-live logs --errors --since-turn` (each error
+  once, with its count and the app's own frames); after a test run, the `ERROR` lines of
+  `.mxcodr/tests/runtime.log`. Fix the real ones; an error a test provoked on purpose (a validation message) needs
+  nothing. Nothing pushes these errors to you, in the Chat or the Terminal: run the command yourself.
 - Browser checks of your own run against Studio Pro's run: the URL from `./mxcodr-live app status` (normally
   `http://localhost:8080`) goes into `tests/.env` as `APP_URL`. Read the running app's data with
   `./mxcodr-live oql "select ..."` (`--json` prints what `./mxcli oql --json` prints; a select only), never
