@@ -46,7 +46,7 @@ process.** Folders name what the business does, and a document sits with the
 process it serves:
 
 ```
-InvoiceDesk/
+Billing/
 ├── _Setup/          startup, demo data, configuration, test support (data reset)
 │   ├── FNC/
 │   └── ENV/

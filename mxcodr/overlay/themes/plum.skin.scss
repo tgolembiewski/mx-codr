@@ -17,7 +17,7 @@
 // Form controls as tall as Atlas's buttons. The signal base sets 32px, while the data grid's
 // filter buttons (operator, calendar) stay at Atlas's 38px: the filter row was uneven, and the
 // drop-down filter's 8px padding left 16px for a 20px line, so "Select" was cut off at the
-// bottom (InvoiceChaseCodr, plum, 2026-10-05). Every input, drop-down and filter reads this.
+// bottom (a test app, plum, 2026-10-05). Every input, drop-down and filter reads this.
 :root {
   --mxt-control-height: 38px;
 }

@@ -45,7 +45,7 @@ export const SKILL_EDITS = {
     ['2. **Run the whole suite once, shuffled**: `npx playwright test --shuffle` in `tests/`, in the foreground,\n   with a tool timeout longer than the run. Show its output passing, with `sessions left: 0` as its last\n   line; the random order proves the tests do not depend on order. If a test stays red, say which and why.',
       '2. **Run the affected tests**: `./mxcodr-live tests affected`, in the foreground, with a tool timeout longer\n   than the run. Show its last line, `affected: N run, N passed, 0 failed (M not selected)`, and `sessions left: 0`\n   (or `unknown`) above it; `tests status` shows the latest result of every test across runs, not this run. If a\n   test stays red, say which and why. Then propose the full suite with the line it prints; never start it unasked.'],
     // while working: only the test being worked on, never whole files (a test app, 2026-11-06: after a green
-    // tests affected, `npx playwright test mastermind.spec.ts settings.spec.ts` ran 20 tests, 62 s, unasked)
+    // tests affected, `npx playwright test game.spec.ts settings.spec.ts` ran 20 tests, 62 s, unasked)
     ['Run one spec file while you work on it (`npx playwright test orders.spec.ts` in `tests/`). ',
       'While you work on a test, run only that test (`./mxcodr-live tests run orders.spec.ts:42`, or `--grep \'<its title>\'`):\nit deploys a changed model first and lists each failure with its error and screenshot. Never a whole spec file or\nseveral; once `./mxcodr-live tests affected` is green, run nothing broader unless the person asks. '],
     ['4. Right after the first whole green run, the finishing steps above.', '4. Right after the first green `./mxcodr-live tests affected`, the finishing steps above.'],
