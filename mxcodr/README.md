@@ -1,6 +1,6 @@
 # mx-codr harness (v2, skills only)
 
-Bundle **2026.11.23.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.33.1** (`PIN`). The design is
+Bundle **2026.11.23.2** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.33.1** (`PIN`). The design is
 `docs/plans/open/plan-harness-v2-skills-only.md` (owner decision 2026-10-31: the gate goes).
 
 - Live mode (2026-11-05, same bundle 2026.11.05.2, nothing changes for file mode): the Studio Pro extension
@@ -10,6 +10,19 @@ Bundle **2026.11.23.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.33
   (the release digests of the pinned mxcli, which the extension's setup checks its download against). A file-mode install
   writes byte for byte what it did: 321 files over 12 agent and coverage combinations (rule files, skills, test kit, film recorder, coverage check; re-measured for stage 4, and again for stage 4c's films) compared with the committed
   bundle, 0 differ. See *Live mode* below.
+- 2026.11.23.2 (2026-11-23, extension live.118, owner request): **overlapping entities are moved apart by exec in live
+  mode**. The extension's `./mxcodr-live exec` runs `mxcli layout --only-overlapping --module <M>` on its shadow after
+  each statement that drew in a domain model diagram, before the plan, so the moves land in Studio Pro with the
+  statement (`spikes/studio-pro-ext/README.md`, live.118). `templates/live.md` gets one bullet after the verdicts: exec
+  moves them (its `moved ... so they no longer overlap` line), never run `mxcli layout` yourself (it rearranges
+  entities placed by hand). The live rule grows by 211 bytes (19,736); `test/live.test.mjs` pins the bullet and that
+  `mxcodr.md` says nothing about it. **File mode is unchanged**: v2 has no exec wrapper (the agent runs `./mxcli exec`
+  itself; the skill gate's hooks only decide whether a write may start), so nothing there can do it automatically.
+  Proposed, not built: the least intrusive automatic step is a `PostToolUse` entry on `Bash` in the skill gate's hooks
+  (`overlay/lib/skill-gate/hooks.mjs`) that, after a `./mxcli exec` of a script naming an entity, runs `./mxcli layout
+  --only-overlapping --module <the modules the script names>` and prints the moved line (only where the skill gate
+  has hooks: Claude Code and Codex). A rule-file line alone would be the instruction the model may forget, and a full `layout`
+  would destroy hand-made layouts.
 - 2026.11.23.1 (2026-11-23, extension live.117): pinned to mxcli **0.33.1** (`PIN`, and the six `PIN_SHA256`
   digests: GitHub's asset digests, the darwin-arm64 one checked against the downloaded asset). Measured 2026-11-23
   with the darwin-arm64 binary on copies of two test apps (one on Mendix 11.12.1, one on 11.16.0), each beside 0.32.0:

@@ -127,6 +127,22 @@ test('live rule file overrides CLAUDE.md step 3: no FINDINGS.md, the finding goe
   assert.match(readTemplate('brain.md'), /Capture on three\ntriggers only/);
 });
 
+// bundle 2026.11.23.2 (extension live.118): exec moves overlapping entities apart itself (mxcli layout --only-overlapping
+// on the modules a statement drew in); the agent never runs mxcli layout, whose full rearrange replaces hand-placed positions
+test('live rule file: exec moves overlapping entities apart; never mxcli layout by hand; right after the verdict bullet; file mode says nothing', () => {
+  const d = tmp();
+  writeRules(d, ['claude'], { live: true });
+  const lr = fs.readFileSync(path.join(d, LIVE_RULE_FILE), 'utf8');
+  const at = lr.indexOf('- `exec` moves apart entities');
+  assert.ok(at > 0, 'the bullet is there');
+  const b = lr.slice(at, lr.indexOf('\n- ', at + 3));
+  assert.match(b, /`moved \.\.\. so they no\n  longer overlap` line\)/);
+  assert.match(b, /Never run `mxcli layout` yourself: it rearranges entities placed by hand\./);
+  assert.ok(b.split('\n').length <= 2, `short: ${b.split('\n').length} lines`);
+  assert.ok(at > lr.indexOf('- `exec` prints one line per statement') && at < lr.indexOf('- `conflict` means'), 'right after the verdict bullet');
+  assert.doesNotMatch(readTemplate('mxcodr.md'), /mxcli layout|no longer overlap/, 'file mode has no exec wrapper: nothing is automatic there');
+});
+
 test('live.74 live rule file: what a turn changed comes from ./mxcodr-live changes, never git; Studio Pro\'s regenerated files are named', () => {
   const t = fs.readFileSync(new URL('../overlay/templates/live.md', import.meta.url), 'utf8');
   assert.match(t, /`\.\/mxcodr-live changes list`/);
