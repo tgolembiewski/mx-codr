@@ -19,7 +19,8 @@ import { fileURLToPath } from 'node:url';
 // frames' note in neutral words)
 // live.111: moved to bundle 2026.11.22.2's commit (6bdb2ed8: the live rule's test app bullet and the durable-tests
 // skill's clean-seed lines), then to bundle 2026.11.22.3's (67667721: the test app's log in the rule and the live edits)
-export const REF_COMMIT = '67667721';
+// live.117: moved to bundle 2026.11.23.1's commit (472c1d2c: mxcli 0.33.1, PIN and its digests)
+export const REF_COMMIT = '472c1d2c';
 export const BUNDLE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 let made;
