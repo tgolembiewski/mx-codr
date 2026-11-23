@@ -1,6 +1,6 @@
 # mx-codr harness (v2, skills only)
 
-Bundle **2026.11.22.3** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.32.0** (`PIN`). The design is
+Bundle **2026.11.23.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.33.1** (`PIN`). The design is
 `docs/plans/open/plan-harness-v2-skills-only.md` (owner decision 2026-10-31: the gate goes).
 
 - Live mode (2026-11-05, same bundle 2026.11.05.2, nothing changes for file mode): the Studio Pro extension
@@ -10,6 +10,23 @@ Bundle **2026.11.22.3** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.32
   (the release digests of the pinned mxcli, which the extension's setup checks its download against). A file-mode install
   writes byte for byte what it did: 321 files over 12 agent and coverage combinations (rule files, skills, test kit, film recorder, coverage check; re-measured for stage 4, and again for stage 4c's films) compared with the committed
   bundle, 0 differ. See *Live mode* below.
+- 2026.11.23.1 (2026-11-23, extension live.117): pinned to mxcli **0.33.1** (`PIN`, and the six `PIN_SHA256`
+  digests: GitHub's asset digests, the darwin-arm64 one checked against the downloaded asset). Measured 2026-11-23
+  with the darwin-arm64 binary on copies of two test apps (one on Mendix 11.12.1, one on 11.16.0), each beside 0.32.0:
+  `init .` writes the same `CLAUDE.md`, `AGENTS.md`, `settings.json` and `.gitignore`, and six new skills
+  (`report-configuration`, `report-dependencies`, `report-map`, `report-quality`, `report-readiness`,
+  `report-release`; no clash with ours); `init --sync-skills` refreshes 36 skill files and two Starlark rules
+  (`conv005_snippet_prefix.star`, `missing_documentation.star`: QUAL002 now also reports a module without
+  documentation). The bundle's 35 MDL blocks check exactly as on 0.32 (18 pass and 17 fail without a project; with
+  `-p --references` the same verdicts, only the summary line adds "no drop of a member still in use"); none uses a
+  form 0.33 deprecates (the business event keyword clauses, MDL-DEPR075/076). Lint: new MPR016 (overlapping
+  entities on the diagram), MPR017 (a Boolean a decision tests that can hold one value), MPR018 (a model element
+  named in a string literal), all warnings, and MPR019 (an XPath-filtered attribute with no index leading with it,
+  info); mxcli's report scores all four under Other. On the 11.16 app 78 -> 83 findings (5 MPR019), 85 with the
+  refreshed Starlark rules (2 more QUAL002); on the 11.12 app 8 -> 8, 9 with them. `mxcli report` now also runs
+  `mx check` on a temporary copy (0.12 -> 3.8 s and 0.16 -> 4.7 s on the two apps) and adds `builds` and
+  `consistency` to its JSON; with `--no-mx-check` the findings, categories and score are the same. No skill or
+  rule text changes. Not measured: a Windows install.
 - 2026.11.22.3 (2026-11-22, extension live.111, review): the live rule sends a failed test's server error to the test
   app's log, `.mxcodr/tests/runtime.log` (`./mxcodr-live logs` reads Studio Pro's run); the durable-tests edit's session
   count after a green file names the teardown's `sessions left:` line of the run's test app, the session limit's
@@ -822,7 +839,7 @@ has read the project skill for it whole; no verdict, no other refusals.
   change the look later), `bin/mxcli` when mxcli had to be downloaded, and `install.log` (the paths a new app
   replaced or kept, when it found any).
 
-All of these survive `./mxcli init --all-tools` and `./mxcli init --sync-skills` (mxcli 0.32.0 rewrites
+All of these survive `./mxcli init --all-tools` and `./mxcli init --sync-skills` (mxcli 0.33.1 rewrites
 `settings.json`, `.cursorrules`, `opencode.json` and the inside of its own markers, none of which we touch).
 `mxcli init` regenerates an `AGENTS.md` without its markers whole, so when the file is absent or has none the
 installer writes mxcli's empty markers first and our block after them; `--sync-skills` then fills the section.
@@ -846,7 +863,7 @@ in step 2, no theme question without a terminal or with `--yes`. On Windows, run
    `%LOCALAPPDATA%\Programs\Mendix`); none: it stops and lists what is installed, and never installs one.
    There `mxcli new` skips its first build, and a per-user Studio Pro (which mxcli cannot see) creates the app with
    its own `mx.exe create-project`, then `mxcli init`. `--no-app` stops here instead, writing nothing.
-1. **mxcli**: a found mxcli 0.32.0 (the recorded one, PATH, the app's `./mxcli`), else a download into
+1. **mxcli**: a found mxcli 0.33.1 (the recorded one, PATH, the app's `./mxcli`), else a download into
    `.mxcodr/bin/`. `./mxcli` becomes that binary when it is an earlier bundle's shim, a link to nowhere, or a
    binary that does not run here (`mxcli new` on macOS can leave a Linux one); someone else's wrapper stays.
 2. **Database**: `--db`, else the last install's, else postgres when port 5432 answers, else hsqldb.

@@ -142,7 +142,7 @@ pre.cmd { background: var(--code-bg); border-radius: 6px; padding: 10px 14px; ov
 
 <main>
 <header class="top">
-  <div class="eyebrow">mx-codr · harness v2, skills only · bundle <!--gen:bundle-->2026.11.22.3<!--/gen:bundle--> · mxcli v<!--gen:pin-->0.32.0<!--/gen:pin--></div>
+  <div class="eyebrow">mx-codr · harness v2, skills only · bundle <!--gen:bundle-->2026.11.23.1<!--/gen:bundle--> · mxcli v<!--gen:pin-->0.33.1<!--/gen:pin--></div>
   <h1>Everything the mx-codr harness does</h1>
   <p class="lede">An AI agent builds the Mendix app with mxcli. The harness gives it one short rule file it reads on every turn, <!--gen:skills-word-->eleven<!--/gen:skills-word--> skills it reads when a part of the app calls for one, and a starter kit for its Playwright tests. One thing runs while the agent builds, in Claude Code and (in the Studio Pro extension) Codex: the skill gate, which refuses a model change or a test file until the project skill for it was read whole. No other gate, no verdict.</p>
 </header>
@@ -288,7 +288,7 @@ pre.cmd { background: var(--code-bg); border-radius: 6px; padding: 10px 14px; ov
   <p>The folder is the current one (or the one holding <code>mxcodr/</code> when run from inside it), or named first: <code>bash mxcodr/install.sh &lt;app folder&gt; ...</code>. With no <code>.mpr</code> there the installer first creates the app with <code>mxcli new</code> in a temporary folder and moves it in, keeping every file already there (<code>MX_VERSION</code>, default 11.12.1; <code>APP_NAME</code>, default the folder name in letters and digits; on Windows a Studio Pro of that version must be installed); <code>--no-app</code> stops instead. Node 20 or later; on Windows, Git Bash.</p>
   <div class="table-wrap"><table><thead><tr><th>--agent</th><th>agent</th><th>always-on rule</th><th>our skills</th></tr></thead><tbody><tr><td><code>claude (default)</code></td><td>Claude Code</td><td><code>.claude/rules/mxcodr.md</code></td><td><code>.claude/skills/&lt;name&gt;/</code></td></tr><tr><td><code>cursor</code></td><td>Cursor</td><td><code>.cursor/rules/mxcodr.mdc (alwaysApply: true)</code></td><td><code>.cursor/skills/&lt;name&gt;/</code></td></tr><tr><td><code>codex, pi</code></td><td>Codex, Pi</td><td><code>AGENTS.md, between &lt;!-- mxcodr:start --&gt; and &lt;!-- mxcodr:end --&gt;</code></td><td><code>.agents/skills/&lt;name&gt;/</code></td></tr><tr><td><code>opencode</code></td><td>opencode</td><td><code>the same AGENTS.md block</code></td><td><code>.opencode/skills/&lt;name&gt;/</code></td></tr></tbody></table></div>
   <ol class="items">
-    <li><strong>mxcli 0.32.0</strong>: the recorded one, PATH, or the app's <code>./mxcli</code>, else a download into <code>.mxcodr/bin/</code>; <code>./mxcli</code> is made that binary when it is a shim, a dead link or a binary that does not run here.</li>
+    <li><strong>mxcli 0.33.1</strong>: the recorded one, PATH, or the app's <code>./mxcli</code>, else a download into <code>.mxcodr/bin/</code>; <code>./mxcli</code> is made that binary when it is a shim, a dead link or a binary that does not run here.</li>
     <li><strong>Database</strong>: <code>--db</code>, else the last install's, else postgres when port 5432 answers, else hsqldb.</li>
     <li><strong>Agents</strong>: on a terminal without <code>--agent</code> (and without <code>--yes</code>) the installer asks which coding agent(s) will work in the app: 1 Claude Code, 2 Cursor, 3 Codex, 4 opencode, 5 Pi, several as <code>1,5</code>, Enter = the last install's, else Claude Code. <code>--agent</code> adds to the last install's agents; an agent's rule and skills go only when it is deselected or named with <code>--remove-agent</code>. No terminal or <code>--yes</code>: the last install's (else Claude Code) and a note naming them and how to add another. The summary has one start line per agent.</li>
     <li><strong>Coverage</strong> (a test per requirement): <code>--coverage</code> / <code>--no-coverage</code>, else the last install's choice, else asked once on a terminal after the agents (Enter = no); no terminal and no flag: off, recorded nowhere. On: the rule file's coverage done sentence, <code>durable-tests</code> pointed at <code>tests/coverage.mjs</code>, that script written on every install. <code>node tests/coverage.mjs</code> reads the numbered requirements mxcli wrote into <code>docs/brain/plan/*.md</code> and the test titles from <code>playwright test --list --reporter=json</code>, and exits 1 on a requirement no test title cites, a tag naming no requirement, or an empty ledger (<code>--json</code> for a scorer). Off installs byte for byte what an install without the option does.</li>
@@ -343,14 +343,14 @@ pre.cmd { background: var(--code-bg); border-radius: 6px; padding: 10px 14px; ov
   <h2><span class="num">7</span>Changing the harness</h2>
   <ul class="items">
     <li>Edit <code>mxcodr/overlay/</code>, raise <code>BUNDLE</code> in <code>overlay/lib/mx.mjs</code>.</li>
-    <li><code>node --test &#x27;mxcodr/test/*.test.mjs&#x27;</code>: rule format, skills free of gate words, install placement per agent, the test kit, the themes, live mode (every live edit applies, no file-mode command left), and survival of <code>mxcli init</code> (with mxcli <!--gen:pin-->0.32.0<!--/gen:pin--> on PATH).</li>
+    <li><code>node --test &#x27;mxcodr/test/*.test.mjs&#x27;</code>: rule format, skills free of gate words, install placement per agent, the test kit, the themes, live mode (every live edit applies, no file-mode command left), and survival of <code>mxcli init</code> (with mxcli <!--gen:pin-->0.33.1<!--/gen:pin--> on PATH).</li>
     <li>This page and <code>docs/harness-wiring.html</code> are written by hand, except what sits between <code>&lt;!--gen:NAME--&gt;</code> markers (the bundle, the mxcli pin, the rule file and the brain rule line by line, their line counts, the number of skills and of kit files): <code>node tools/docsgen/gen.mjs</code> rewrites those from the bundle; <code>mxcodr/test/docs-pages.test.mjs</code> fails when a page is not what it writes, or does not name an installed skill or kit file.</li>
     <li>A skill edit that removes a text live mode replaces fails <code>mxcodr/test/live.test.mjs</code>: change the edit in <code>overlay/lib/live.mjs</code> with it.</li>
     <li>Measure with <code>harness-eval/bin/run.sh &lt;prompt&gt; &lt;label&gt;</code>; the score is a line in <code>harness-eval/results/results.jsonl</code>.</li>
   </ul>
 </section>
 
-<footer>Generated from the files of bundle <!--gen:bundle-->2026.11.22.3<!--/gen:bundle-->. The interactive v1 pages of the same names remain in the mx-codr repository until it is updated.</footer>
+<footer>Generated from the files of bundle <!--gen:bundle-->2026.11.23.1<!--/gen:bundle-->. The interactive v1 pages of the same names remain in the mx-codr repository until it is updated.</footer>
 </main>
 </div>
 </body>
