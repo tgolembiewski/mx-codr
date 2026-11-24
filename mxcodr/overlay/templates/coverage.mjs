@@ -169,7 +169,7 @@ function listTests(where) {
   try { cli = createRequire(path.join(where.configDir, 'noop.js')).resolve('@playwright/test/cli'); } catch {
     fail(`@playwright/test is not installed next to ${where.config}; run npm install in ${path.relative(process.cwd(), where.configDir) || '.'} first`);
   }
-  const r = spawnSync(process.execPath, [cli, 'test', '-c', where.config, '--list', '--reporter=json'], { cwd: where.configDir, encoding: 'utf8', maxBuffer: 64 << 20 });
+  const r = spawnSync(process.execPath, [cli, 'test', '-c', where.config, '--list', '--reporter=json'], { cwd: where.configDir, encoding: 'utf8', maxBuffer: 64 << 20, windowsHide: true });
   const text = r.stdout || '';
   let json;
   try { json = JSON.parse(text.slice(text.indexOf('{'))); } catch { fail(`playwright could not list the tests:\n${(r.stderr || text).trim().split('\n').slice(-5).join('\n')}`); }

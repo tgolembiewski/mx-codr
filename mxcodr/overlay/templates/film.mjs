@@ -55,7 +55,7 @@ function playwrightCli(where) {
 }
 
 function listTests(where) {
-  const r = spawnSync(process.execPath, [playwrightCli(where), 'test', '-c', where.config, '--list', '--reporter=json'], { cwd: where.configDir, encoding: 'utf8', maxBuffer: 64 << 20 });
+  const r = spawnSync(process.execPath, [playwrightCli(where), 'test', '-c', where.config, '--list', '--reporter=json'], { cwd: where.configDir, encoding: 'utf8', maxBuffer: 64 << 20, windowsHide: true });
   const text = r.stdout || '';
   let json;
   try { json = JSON.parse(text.slice(text.indexOf('{'))); } catch { fail(`playwright could not list the tests:\n${(r.stderr || text).trim().split('\n').slice(-5).join('\n')}`); }
@@ -105,7 +105,7 @@ export function onPath(name, { env = process.env, platform = process.platform, n
   return null;
 }
 export const taskkillPath = (env = process.env) => path.win32.join(env.SystemRoot ?? env.windir ?? 'C:\\Windows', 'System32', 'taskkill.exe');
-const ffmpegPath = where => { const f = onPath('ffmpeg', { notUnder: where?.app }); return f && spawnSync(f, ['-version'], { stdio: 'ignore' }).status === 0 ? f : null; };
+const ffmpegPath = where => { const f = onPath('ffmpeg', { notUnder: where?.app }); return f && spawnSync(f, ['-version'], { stdio: 'ignore', windowsHide: true }).status === 0 ? f : null; };
 const readLines = f => { try { return fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return {}; } }); } catch { return []; } };
 
 // One film run's folders and files: the work folder (cleared) in .mxcli/films/, and the wrappers' folder (cleared) and
@@ -152,7 +152,7 @@ async function filmTests(where, tests, pace, { numbered = false, url } = {}) {
   try {
     writeRunFiles(where, tests, pace, { work, wrapDir, configFile, timeline, marks, reporter });
     if (!numbered) say(`filming: ${tests[0].full}  (${tests[0].file}:${tests[0].line})`);
-    child = spawn(process.execPath, [playwrightCli(where), 'test', '-c', path.basename(configFile)], { cwd: where.configDir, stdio: 'inherit' });
+    child = spawn(process.execPath, [playwrightCli(where), 'test', '-c', path.basename(configFile)], { cwd: where.configDir, stdio: 'inherit', windowsHide: true });
     const exited = new Promise(resolve => child.on('close', resolve));
     let seen = 0, queue = Promise.resolve(), running = true;
     exited.then(() => { running = false; });
@@ -232,7 +232,7 @@ async function stopAll(where) {
   if (!pid) { say('nothing is recording in the background'); return; }
   // the background run leads its own process group (detached): its playwright and browser end with it; on
   // Windows taskkill /T ends that one pid's tree
-  if (process.platform === 'win32') spawnSync(taskkillPath(), ['/T', '/F', '/PID', String(pid)], { stdio: 'ignore' });
+  if (process.platform === 'win32') spawnSync(taskkillPath(), ['/T', '/F', '/PID', String(pid)], { stdio: 'ignore', windowsHide: true });
   else try { process.kill(-pid, 'SIGTERM'); } catch { process.kill(pid, 'SIGTERM'); }
   fs.rmSync(pidFile(where), { force: true });
   await new Promise(r => setTimeout(r, 1000));

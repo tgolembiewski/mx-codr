@@ -82,7 +82,7 @@ function start(argv) {
   const app = argv[0] && !argv[0].startsWith('--') ? path.resolve(argv.shift()) : die('usage: node install.mjs <app folder> [--db hsqldb|postgres] [--agent claude] [--remove-agent <name>] [--coverage | --no-coverage] [--theme <name>] [--yes] [--boot] [--request <file>] [--no-app]');
   const opt = k => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : undefined; };
   const env = { ...process.env, MXCLI_QUIET: '1' };
-  const run = (cmd, args, o = {}) => spawnSync(cmd, args, { encoding: 'utf8', cwd: app, env, timeout: o.timeout || 600000, stdio: 'pipe' });
+  const run = (cmd, args, o = {}) => spawnSync(cmd, args, { encoding: 'utf8', cwd: app, env, timeout: o.timeout || 600000, stdio: 'pipe', windowsHide: true });
   // the slow tools run without blocking, so the bar keeps its elapsed time moving and shows their phases
   const live = (cmd, args, o = {}) => { const stop = ui.live(); return runLive(cmd, args, { cwd: o.cwd || app, env, timeout: o.timeout || 600000, onLine: ui.toolLine }).finally(stop); };
   if (Number(process.versions.node.split('.')[0]) < 20) die(`Node ${process.versions.node}; the installer needs Node 20 or later`);

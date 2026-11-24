@@ -1,6 +1,6 @@
 # mx-codr harness (v2, skills only)
 
-Bundle **2026.11.23.2** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.33.1** (`PIN`). The design is
+Bundle **2026.11.24.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.33.1** (`PIN`). The design is
 `docs/plans/open/plan-harness-v2-skills-only.md` (owner decision 2026-10-31: the gate goes).
 
 - Live mode (2026-11-05, same bundle 2026.11.05.2, nothing changes for file mode): the Studio Pro extension
@@ -10,6 +10,14 @@ Bundle **2026.11.23.2** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.33
   (the release digests of the pinned mxcli, which the extension's setup checks its download against). A file-mode install
   writes byte for byte what it did: 321 files over 12 agent and coverage combinations (rule files, skills, test kit, film recorder, coverage check; re-measured for stage 4, and again for stage 4c's films) compared with the committed
   bundle, 0 differ. See *Live mode* below.
+- 2026.11.24.1 (2026-11-24, extension live.124): **every child process the bundle starts says `windowsHide: true`**.
+  Measured in the Windows 11 VM (Studio Pro 11.12.8, extension live.122): while the agent worked, black console windows
+  flashed, one per console program a script started without the option. Eleven calls gain it: the installer's
+  `spawnSync` runs (`install.mjs`, `install/mxcli.mjs`, `install/new-app.mjs`, `lib/theme.mjs`'s mxcli run), the test
+  kit's (`templates/coverage.mjs`, `templates/film.mjs` four times, `templates/tests/mx-impl.ts` twice). Off Windows the
+  option does nothing. `lib/theme.mjs`'s `openInBrowser` (`cmd /c start <file>`) keeps none: it opens the browser the
+  person asked for. `test/windows-hide.test.mjs` scans `overlay/` (`test/windows-hide-scan.mjs`, shared with the
+  extension's translator suite) and fails on a call without the option or a child_process function passed on as a value.
 - 2026.11.23.2 (2026-11-23, extension live.118, owner request): **overlapping entities are moved apart by exec in live
   mode**. The extension's `./mxcodr-live exec` runs `mxcli layout --only-overlapping --module <M>` on its shadow after
   each statement that drew in a domain model diagram, before the plan, so the moves land in Studio Pro with the

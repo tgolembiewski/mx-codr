@@ -57,8 +57,8 @@ function direct(query: string): string {
   const live = liveTool();
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !LIVE_UNSET.includes(k.toUpperCase())));
   return live
-    ? execFileSync(process.execPath, ['--no-warnings', live, '--app', APP, 'oql', query, '--json'], { cwd: APP, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
-    : execFileSync(bin, ['oql', '-p', mprFile(), '--json', query], { cwd: APP, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    ? execFileSync(process.execPath, ['--no-warnings', live, '--app', APP, 'oql', query, '--json'], { cwd: APP, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true })
+    : execFileSync(bin, ['oql', '-p', mprFile(), '--json', query], { cwd: APP, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
 }
 
 // Inside `./mxcodr-live tests run` (and the Tests tab, films, tests affected) the tests run in mx-codr's box, which
