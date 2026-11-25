@@ -23,7 +23,8 @@ import { fileURLToPath } from 'node:url';
 // live.118: moved to bundle 2026.11.23.2's commit (566983d8: the live rule's overlapping-entities bullet)
 // live.124: moved to bundle 2026.11.24.1's commit (0c68b681: windowsHide: true on every child process the bundle starts)
 // live.125: moved to bundle 2026.11.25.1's commit (2bbb1a0e: the native-mobile skill, its rule line and gate entry)
-export const REF_COMMIT = '2bbb1a0e';
+// then to its follow-up (48d3996b: the skill's testing section and the layout grid as guidance)
+export const REF_COMMIT = '48d3996b';
 export const BUNDLE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 let made;
