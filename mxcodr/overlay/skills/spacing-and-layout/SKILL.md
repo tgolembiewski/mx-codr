@@ -37,8 +37,8 @@ Block widgets carry the theme's spacing; margins on them make it worse: inputs i
 ## Structure: one layout grid, one layout
 
 The layout grid, the one layout, the menu and the icon-collection icons in this skill are for web pages. A native
-page (an `Atlas_Core.NativePhone_` layout) follows the `native-mobile` skill: no layout grid, no web layout, a
-bottom bar instead of a menu, glyph icons.
+page (an `Atlas_Core.NativePhone_` layout) follows the `native-mobile` skill: not the web grid shape, no web layout,
+a bottom bar instead of a menu, glyph icons.
 
 **When you place widgets on a page, put them all inside one `layoutgrid`,** the top row and heading too. The grid
 makes the screen responsive (column widths put two things side by side on a desktop and stack them on

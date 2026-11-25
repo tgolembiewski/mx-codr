@@ -107,6 +107,7 @@ export const SKILL_EDITS = {
   ],
   // the NanoflowCommons update through Studio Pro (the extension's marketplace update: --no-base, no --module, no -p)
   'native-mobile/SKILL.md': [
+    ['found with `./mxcli -p App.mpr -c "list glyphs like \'save\'"`', 'found with `./mxcodr-live query "list glyphs like \'save\'"`'],
     ['and, with the app stopped, run `./mxcli marketplace update 109515 -p App.mpr --module NanoflowCommons --to <newest listed> --no-baseline` (7.2.1 on 11.12.1). Without `--module` it finds no module; without `--no-baseline` it stops at "version not found".',
       'and run `./mxcodr-live marketplace update 109515 --to <newest listed>` (7.2.1 on 11.12.1; `--plan-only` first, then ask the person; `--no-base` when the installed version is no longer published, as 6.0.0 is).'],
   ],

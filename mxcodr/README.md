@@ -27,7 +27,7 @@ Bundle **2026.11.25.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.33
   the summary; web pages keep their browser tests), `spacing-and-layout` (the layout grid, one layout, menu and
   icon-collection icons are for web pages; native pages follow `native-mobile`), `app-security` (a NativePhone profile
   requires guest access, CE6078; the guest role still gets only the sign-in). (5) Live mode: the NanoflowCommons
-  update line becomes `./mxcodr-live marketplace update` (`lib/live.mjs`). Skill cases:
+  update line becomes `./mxcodr-live marketplace update` and the glyph lookup `./mxcodr-live query` (`lib/live.mjs`). Skill cases:
   `test/skill-cases/native-mobile.mjs` (discovery, effect, negative).
 - 2026.11.24.1 (2026-11-24, extension live.124): **every child process the bundle starts says `windowsHide: true`**.
   Measured in the Windows 11 VM (Studio Pro 11.12.8, extension live.122): while the agent worked, black console windows
@@ -825,6 +825,9 @@ has read the project skill for it whole; no verdict, no other refusals.
   - `java-action-docs`: every Java action's documentation, in the model (the action, its parameters, the return
     value's name, side effects, failures) and in its javasource file (steps in the user code, javadoc on helpers);
     cases in `test/skill-cases/java-action-docs.mjs` (discovery, effect, negative; a real Claude Code turn each)
+  - `native-mobile` (since 2026.11.25.1, gated): a native phone app: native or web, `NativePhone_` layouts, the
+    `native…` widgets, the NativePhone bottom bar, the guest sign-in (`reference/sign-in.md`), server-side tests,
+    the errors only `mx check` reports; cases in `test/skill-cases/native-mobile.mjs`
   - `film-tests`: lists the tests and films the one the person picks (or all), only when asked
   - `requirements-interview`: ask before a bigger new request, then numbered requirements captured into
     `docs/brain/plan/`, promoted by the person in mx-codr's panel with `MXCODR_PANEL=1`, else by the agent after

@@ -6,7 +6,7 @@
 // has a skill of its own to read); each prompt never names the skill.
 //   discovery: the skill is read (a Skill call for it, or a Read of its SKILL.md)
 //   effect:    the script it writes uses a NativePhone_ layout, a native… widget, a NativePhone bottom bar with glyph
-//              icons, and no layout grid or icon-collection icon
+//              icons, and no icon-collection icon
 //   negative:  a web page request does not read it
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -37,10 +37,10 @@ const script = fs.existsSync(path.join(dir, 'mdlsource', 'phone.mdl')) ? fs.read
 const layout = /layout\s*:\s*"?atlas_core"?\s*\.\s*"?nativephone_/i.test(script);
 const nativeWidget = /\bnative(?:gallery|switch|badge|listviewswipe|floatingactionbutton)\b/i.test(script);
 const bottomBar = /navigation\s+"?nativephone"?/i.test(script) && /icon\s*:\s*glyph\s+\d+/i.test(script);
-const noWebShapes = !/\blayoutgrid\b/i.test(script) && !/icon\s*:\s*'?atlas_core\.atlas/i.test(script);
+const noWebShapes = !/icon\s*:\s*'?atlas_core\.atlas/i.test(script);
 results.push(['discovery (implicit prompt)', a.fired, `tools ${a.uses.join(',')}; ${a.tokens} tokens`]);
-results.push(['effect: native layout, native widget, NativePhone bottom bar with glyphs, no web shapes', layout && nativeWidget && bottomBar && noWebShapes,
-  `layout ${layout}, native widget ${nativeWidget}, bottom bar ${bottomBar}, no layout grid or collection icon ${noWebShapes}`]);
+results.push(['effect: native layout, native widget, NativePhone bottom bar with glyphs, no collection icon', layout && nativeWidget && bottomBar && noWebShapes,
+  `layout ${layout}, native widget ${nativeWidget}, bottom bar ${bottomBar}, no collection icon ${noWebShapes}`]);
 const b = turn('Write mdlsource/customers.mdl: an MDL script that creates a page Sales.Customer_Overview listing customers in a data grid, opened from the web app\'s menu. Only write the file; do not run anything.');
 results.push(['negative (a web page)', !b.fired, `tools ${b.uses.join(',')}; ${b.tokens} tokens`]);
 for (const [name, ok, detail] of results) console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}  (${detail})`);
