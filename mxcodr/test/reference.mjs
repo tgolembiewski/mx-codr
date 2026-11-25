@@ -22,7 +22,8 @@ import { fileURLToPath } from 'node:url';
 // live.117: moved to bundle 2026.11.23.1's commit (472c1d2c: mxcli 0.33.1, PIN and its digests)
 // live.118: moved to bundle 2026.11.23.2's commit (566983d8: the live rule's overlapping-entities bullet)
 // live.124: moved to bundle 2026.11.24.1's commit (0c68b681: windowsHide: true on every child process the bundle starts)
-export const REF_COMMIT = '0c68b681';
+// live.125: moved to bundle 2026.11.25.1's commit (2bbb1a0e: the native-mobile skill, its rule line and gate entry)
+export const REF_COMMIT = '2bbb1a0e';
 export const BUNDLE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 let made;
