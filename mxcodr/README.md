@@ -100,7 +100,7 @@ Bundle **2026.11.24.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.33
   fail-open) the same (`test/parity.test.mjs`); the rest of an install byte for byte the same. The kit
   (`templates/tests/`) is not split (`mx-impl.ts` is 378 lines, no function over 60): `kit-shipped.json` is unchanged.
 - 2026.11.21.2 (2026-11-21): **a film records at almost the test's own speed; the slowing is done on the video**.
-  Measured on a Mendix app (MxCodrTMasterMind, 20 tests without OQL, plain run 33.6 s): one test of 9 actions took
+  Measured on a Mendix app (Matchmaker, 20 tests without OQL, plain run 33.6 s): one test of 9 actions took
   20.9 s to film against a 2.2 s plain run (3.4 s title card, 9.4 s of 1 s pace, 5.5 s end hold, 0.5 s ffmpeg, the
   rest start-up and the app), `--all` 394 s (a Playwright process per test). Now the run shows each action's pointer
   and an orange frame round its element for `LIVE_PACE` (150 ms), the card 0.7 s and the end 0.4 s
