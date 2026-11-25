@@ -34,9 +34,9 @@ test('app-docs is installed always, with its template and fingerprint, into ever
   }
 });
 
-test('the rule sentence: in every shape of the rule text (file, coverage, live, every agent), still 38 lines; gone when app-docs is off', () => {
+test('the rule sentence: in every shape of the rule text (file, coverage, live, every agent), still 39 lines; gone when app-docs is off', () => {
   const rule = readTemplate('mxcodr.md');
-  assert.equal(rule.split('\n').length - 1, 38);
+  assert.equal(rule.split('\n').length - 1, 39);
   assert.ok(rule.trimEnd().endsWith(DOCS_SENTENCE.trim()), 'the last line of templates/mxcodr.md');
   for (const dir of new Set(Object.values(SKILLS_DIR)))
     for (const opts of [{}, { coverage: true }, { live: true }, { live: true, skillsOff: ['film-tests'] }]) {

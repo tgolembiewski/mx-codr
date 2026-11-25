@@ -1,6 +1,6 @@
 // The mxcli release this bundle is pinned to, and the bundle's own version (YYYY.MM.DD.N).
 export const PIN = '0.33.1';
-export const BUNDLE = '2026.11.24.1';
+export const BUNDLE = '2026.11.25.1';
 // sha256 of each release asset of PIN (GitHub's asset digests, mendixlabs/mxcli v0.33.1). The Studio Pro extension's
 // setup downloads mxcli itself and checks it against this table; the file-mode installer does not read it yet.
 export const PIN_SHA256 = {

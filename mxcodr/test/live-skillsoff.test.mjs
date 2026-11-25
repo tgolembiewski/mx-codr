@@ -20,7 +20,7 @@ test('skillsOff: the section naming the skills loses their lines, the format che
     assert.doesNotMatch(t, /`app-security`|`files-and-images`/);
     assert.match(t, /\n- `naming-and-captions`: [^\n]*\n- `spacing-and-layout`: [^\n]*\n- `java-action-docs`: /, 'the lines around them stay, in order');
     assert.match(t, /^# Read the project skill before you build its part\n[\s\S]*`\.ai-context\/skills\/`/);
-    const none = ruleText('.claude/skills', undefined, { live, coverage, skillsOff: ['durable-tests', 'app-security', 'spacing-and-layout', 'naming-and-captions', 'module-structure', 'files-and-images', 'java-action-docs', 'requirements-interview'] });
+    const none = ruleText('.claude/skills', undefined, { live, coverage, skillsOff: ['durable-tests', 'app-security', 'spacing-and-layout', 'naming-and-captions', 'module-structure', 'files-and-images', 'java-action-docs', 'native-mobile', 'requirements-interview'] });
     assert.deepEqual(checkRule(none), []);
     assert.doesNotMatch(none, /# Read the project skill|skill gate/, 'no skill left: the section goes');
     assert.match(none, /^# Keep your checks as tests\n/);

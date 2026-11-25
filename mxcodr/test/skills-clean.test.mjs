@@ -23,7 +23,7 @@ const CODE = /\b(?!(?:CE|SEC|CONV|MPR|QUAL|ARCH|DESIGN|MOD|REU|UI|CUSTOM)\d)[A-Z
 test('the bundle holds the planned skills; requirements-interview installed always since 2026.11.14.2, app-docs since 2026.11.15', () => {
   const names = fs.readdirSync(dir).sort();
   assert.deepEqual(names, [...INSTALLED_SKILLS, ...OPTIONAL_SKILLS].sort());
-  assert.deepEqual([...INSTALLED_SKILLS].sort(), ['app-security', 'durable-tests', 'files-and-images', 'module-structure', 'naming-and-captions', 'reuse-and-snippets', 'spacing-and-layout', 'film-tests', 'java-action-docs', 'requirements-interview', 'app-docs'].sort());
+  assert.deepEqual([...INSTALLED_SKILLS].sort(), ['app-security', 'durable-tests', 'files-and-images', 'module-structure', 'naming-and-captions', 'reuse-and-snippets', 'spacing-and-layout', 'film-tests', 'java-action-docs', 'native-mobile', 'requirements-interview', 'app-docs'].sort());
   assert.deepEqual(OPTIONAL_SKILLS, []);
   assert.ok(!names.includes('test-first-delivery'));
   // film-tests came back in 2026.11.01.16 on the v2 kit: installed, never removed as retired

@@ -11,6 +11,7 @@ export const GATED = {
   'spacing-and-layout': 'menu, Back, signed-in user, icons, spacing',
   'files-and-images': 'uploads, files and images',
   'java-action-docs': "every Java action's documentation",
+  'native-mobile': 'native phone pages, widgets, navigation, sign-in and their tests',
   'durable-tests': 'what deserves a test and how',
 };
 // The text both hook commands contain, so the installer, the extension and the upgrade cleanup find our entries.

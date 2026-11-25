@@ -105,6 +105,11 @@ export const SKILL_EDITS = {
     ['After a Marketplace update, open the originals once and compare:',
       'A newer version goes in with `./mxcodr-live marketplace update <id|name>` (`--plan-only` first, then ask the\nperson): it moves what the app added to the module out first and runs its edits again afterwards (`Mode: TWO-WAY`: nothing\nis run again, the differing documents are saved for review). After an update,\nopen the originals once and compare:'],
   ],
+  // the NanoflowCommons update through Studio Pro (the extension's marketplace update: --no-base, no --module, no -p)
+  'native-mobile/SKILL.md': [
+    ['and, with the app stopped, run `./mxcli marketplace update 109515 -p App.mpr --module NanoflowCommons --to <newest listed> --no-baseline` (7.2.1 on 11.12.1). Without `--module` it finds no module; without `--no-baseline` it stops at "version not found".',
+      'and run `./mxcodr-live marketplace update 109515 --to <newest listed>` (7.2.1 on 11.12.1; `--plan-only` first, then ask the person; `--no-base` when the installed version is no longer published, as 6.0.0 is).'],
+  ],
   'spacing-and-layout/SKILL.md': [
     ['`./mxcli check` and `./mxcli exec` it (`choose-edit-mode`', '`./mxcodr-live check` and `./mxcodr-live exec` it (`choose-edit-mode`'],
   ],

@@ -72,11 +72,11 @@ test('the installed rule files parse: a non-empty body, no stray frontmatter (.m
   const md = parseRule(get(d, '.claude/rules/mxcodr.md'));
   assert.equal(md.frontmatter, null);
   assert.equal(get(d, '.claude/rules/mxcodr.md')[0], '#');
-  assert.equal(bodyLines(md.body), 32 + bodyLines(readTemplate('brain.md')), 'the template\'s 32 and the brain rule');
+  assert.equal(bodyLines(md.body), 33 + bodyLines(readTemplate('brain.md')), 'the template\'s 33 and the brain rule');
   assert.doesNotMatch(md.body, /^---$/m);
   const mdc = parseRule(get(d, '.cursor/rules/mxcodr.mdc'));
   assert.deepEqual(mdc.frontmatter, ['description', 'alwaysApply']);
-  assert.equal(bodyLines(mdc.body), 32 + bodyLines(readTemplate('brain.md')));
+  assert.equal(bodyLines(mdc.body), 33 + bodyLines(readTemplate('brain.md')));
   assert.doesNotMatch(mdc.body, /^---$/m);
   assert.match(mdc.body, /^# Read the project skill before you build its part\n[\s\S]*\n# Keep your checks as tests\n/);
 });

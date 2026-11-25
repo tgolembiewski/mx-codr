@@ -7,19 +7,19 @@ import { SKILLS_HEADING } from '../overlay/lib/skilloff.mjs';
 
 const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 const rule = readTemplate('mxcodr.md');
-// every shape of the rule text ends on the brain rule (templates/brain.md, test/brain.test.mjs): 38 + 1 + its lines
+// every shape of the rule text ends on the brain rule (templates/brain.md, test/brain.test.mjs): 39 + 1 + its lines (38 before native-mobile, 2026.11.25.1)
 const brain = readTemplate(BRAIN_RULE);
 const installed = rule + '\n' + brain;
-const LINES = installed.split('\n').length - 1, BODY = 32 + bodyLines(brain);
+const LINES = installed.split('\n').length - 1, BODY = 33 + bodyLines(brain);
 
-test('the template opens with the project-skills section (bundle 2026.11.18.2), then sk2\'s keep-tests rule byte for byte (the measured file); 38 lines', () => {
+test('the template opens with the project-skills section (bundle 2026.11.18.2), then sk2\'s keep-tests rule byte for byte (the measured file); 39 lines', () => {
   assert.equal(read('../overlay/templates/keep-tests.md'), read('./fixtures/keep-tests.md'));
   assert.ok(rule.startsWith(SKILLS_HEADING));
   assert.ok(rule.startsWith(read('./fixtures/keep-tests.md'), rule.indexOf('\n# ') + 1), 'keep-tests follows the skills section');
-  assert.equal(rule.split('\n').length - 1, 38);
+  assert.equal(rule.split('\n').length - 1, 39);
 });
 
-test('.claude/rules/mxcodr.md: first byte #, no line equals ---, no frontmatter, a 32-line body plus the brain rule', () => {
+test('.claude/rules/mxcodr.md: first byte #, no line equals ---, no frontmatter, a 33-line body plus the brain rule', () => {
   const t = ruleText(SKILLS_DIR.claude);
   assert.equal(t, installed, 'Claude Code gets the template unchanged, then the brain rule');
   assert.equal(t[0], '#');
@@ -30,7 +30,7 @@ test('.claude/rules/mxcodr.md: first byte #, no line equals ---, no frontmatter,
   assert.deepEqual(checkRule(t), []);
 });
 
-test('.cursor/rules/mxcodr.mdc: frontmatter [description, alwaysApply], the same 32-line body, the Cursor skills folder', () => {
+test('.cursor/rules/mxcodr.mdc: frontmatter [description, alwaysApply], the same 33-line body, the Cursor skills folder', () => {
   const t = mdcText();
   const p = parseRule(t);
   assert.deepEqual(p.frontmatter, ['description', 'alwaysApply']);

@@ -10,6 +10,7 @@ Codex: one `exec_command` per file with `max_output_tokens: 30000`, and an `exec
 - `spacing-and-layout`: before any page, snippet, layout or navigation (menu, Back, signed-in user, icons)
 - `files-and-images`: before a file or image entity, an upload or an image widget
 - `java-action-docs`: before any Java action (its documentation)
+- `native-mobile`: before a native phone app: its plan, pages, widgets, navigation, sign-in and tests
 - `durable-tests`: before you write or edit a test in `tests/` (what deserves a test)
 
 If an output says it was truncated, read the rest by line ranges before you build. mxcli's "read a skill's section, not the file" holds only for mxcli's own skills in `.ai-context/skills/`.

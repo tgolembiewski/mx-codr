@@ -12,6 +12,9 @@ export const INSTALLED_SKILLS = [
   'files-and-images',
   'film-tests',
   'java-action-docs',
+  // since 2026.11.25.1 (a native task app measured 2026-11-25: no native widget used, the anonymous-access,
+  // NanoflowCommons and icon errors found by trial): native pages, widgets, navigation, sign-in and their tests
+  'native-mobile',
   // installed always since 2026.11.14.2 (owner decision 2026-11-14; before: only with coverage on), file and live
   // mode: the agent records numbered requirements in the project brain before a bigger new request
   'requirements-interview',

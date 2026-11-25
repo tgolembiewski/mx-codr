@@ -1,6 +1,6 @@
 # mx-codr harness (v2, skills only)
 
-Bundle **2026.11.24.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.33.1** (`PIN`). The design is
+Bundle **2026.11.25.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.33.1** (`PIN`). The design is
 `docs/plans/open/plan-harness-v2-skills-only.md` (owner decision 2026-10-31: the gate goes).
 
 - Live mode (2026-11-05, same bundle 2026.11.05.2, nothing changes for file mode): the Studio Pro extension
@@ -10,6 +10,25 @@ Bundle **2026.11.24.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.33
   (the release digests of the pinned mxcli, which the extension's setup checks its download against). A file-mode install
   writes byte for byte what it did: 321 files over 12 agent and coverage combinations (rule files, skills, test kit, film recorder, coverage check; re-measured for stage 4, and again for stage 4c's films) compared with the committed
   bundle, 0 differ. See *Live mode* below.
+- 2026.11.25.1 (2026-11-25, extension live.125): **the `native-mobile` skill**. Measured the same day (Mendix 11.12.1,
+  Native Mobile Resources 12.3.0, mxcli 0.33.1, Claude Code with Sonnet building a native task app on the harness): `mx
+  check` ended at 0 errors, but the agent used no Native Mobile Resources widget, found the anonymous-access rule
+  (CE6078), the NanoflowCommons update (CE4271), the icon rule (CE6086) and the unset native image by trial, and the
+  browser-test rule could not hold for screens no browser opens. (1) `overlay/skills/native-mobile/SKILL.md` (with
+  `reference/sign-in.md`): native or responsive web, the `NativePhone_` layouts, the `native…` widget keywords to prefer,
+  a page and bottom-bar example and the guest sign-in script (both passed `./mxcli check` and `mx check` with 0 errors on a
+  copy of the measured app), the NativePhone navigation, the guest-access exception, testing on the server side with
+  the native screens named as untested in the summary, and the errors `./mxcli check` passes. Installed always
+  (`INSTALLED_SKILLS`). (2) Gated: `lib/skill-gate/` asks for it on a `nativephone` layout or profile and on a
+  `native…` widget (`skill-gate.test.mjs`: three native cases and a web page that is not one). (3) `templates/mxcodr.md`
+  gains its line in the skills list: 39 lines, a 33-line body; the keep-tests block is unchanged (it is the measured
+  sk2 text, `test/fixtures/keep-tests.md`), so the native testing exception is in the skills. (4) Scoped notes:
+  `durable-tests` ("Microflow tests": a requirement only a native page shows is tested on the server side and named in
+  the summary; web pages keep their browser tests), `spacing-and-layout` (the layout grid, one layout, menu and
+  icon-collection icons are for web pages; native pages follow `native-mobile`), `app-security` (a NativePhone profile
+  requires guest access, CE6078; the guest role still gets only the sign-in). (5) Live mode: the NanoflowCommons
+  update line becomes `./mxcodr-live marketplace update` (`lib/live.mjs`). Skill cases:
+  `test/skill-cases/native-mobile.mjs` (discovery, effect, negative).
 - 2026.11.24.1 (2026-11-24, extension live.124): **every child process the bundle starts says `windowsHide: true`**.
   Measured in the Windows 11 VM (Studio Pro 11.12.8, extension live.122): while the agent worked, black console windows
   flashed, one per console program a script started without the option. Eleven calls gain it: the installer's

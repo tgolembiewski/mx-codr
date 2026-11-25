@@ -224,4 +224,7 @@ await expect(page.getByText('Internal note')).toHaveCount(0);
 
 Optional, never mandatory. Use them only for logic no screen reaches (a calculation called by a
 scheduled event, an import). mxcli's `test-microflows` has the format. A behaviour a user sees is
-tested in the browser.
+tested in the browser. A native page is the exception: no browser opens it, so a requirement only the
+phone shows is tested on the server side (data, access, the microflows behind it), and the summary says
+the native screens were not browser-tested; the `native-mobile` skill says how. Web pages of the same app
+keep their browser tests.
