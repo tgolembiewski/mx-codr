@@ -30,7 +30,8 @@ import { fileURLToPath } from 'node:url';
 // live.132: moved to bundle 2026.11.27.3's commit (fdc1128d: the live rule's layout bullet names ./mxcodr-live layout)
 // live.133: moved to bundle 2026.11.28.1's commit (b64f72a4: the naming-and-captions skill's caption polarity, the lint
 // rule MXC001 and its install step)
-export const REF_COMMIT = 'b64f72a4';
+// then to its follow-up (7c3b2a52: MXC001's tighter caption check and message)
+export const REF_COMMIT = '7c3b2a52';
 export const BUNDLE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 let made;
