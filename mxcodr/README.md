@@ -1,6 +1,6 @@
 # mx-codr harness (v2, skills only)
 
-Bundle **2026.11.27.2** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34.0** (`PIN`). The design is
+Bundle **2026.11.27.3** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34.0** (`PIN`). The design is
 `docs/plans/open/plan-harness-v2-skills-only.md` (owner decision 2026-10-31: the gate goes).
 
 - Live mode (2026-11-05, same bundle 2026.11.05.2, nothing changes for file mode): the Studio Pro extension
@@ -10,6 +10,15 @@ Bundle **2026.11.27.2** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34
   (the release digests of the pinned mxcli, which the extension's setup checks its download against). A file-mode install
   writes byte for byte what it did: 321 files over 12 agent and coverage combinations (rule files, skills, test kit, film recorder, coverage check; re-measured for stage 4, and again for stage 4c's films) compared with the committed
   bundle, 0 differ. See *Live mode* below.
+- 2026.11.27.3 (2026-11-27, extension live.132): **laying out a module the agent made**. Owner decision the same day:
+  laying out a whole domain model is allowed when the agent created that module itself and nobody has arranged
+  anything in it. `templates/live.md`'s overlap bullet keeps "never run `mxcli layout` yourself" and adds: "A module you
+  created yourself that nobody arranged: `./mxcodr-live layout --module M` lays it out (it refuses otherwise). Else
+  give each entity you create a `@position(x, y)`." (3 -> 4 lines; the live rule 19,978 -> 20,099 bytes). The
+  extension's command checks both conditions itself (the change ledger's `exec` record of `create module M`, and the
+  diagram still one mx-codr left: entity positions, association lines, annotations), runs mxcli layout on a scratch copy
+  and pushes the positions and line anchors as one exec statement; its hooks refuse `mxcli layout` with a message naming
+  the command; exec's not-laid-out line and MPR020's suggestion name it where it applies. Tests: `live.test.mjs`.
 - 2026.11.27.2 (2026-11-27, extension live.131): pinned to mxcli **0.34.0** (`PIN`, and the six `PIN_SHA256`
   digests: each asset downloaded once and checked against GitHub's published digest). Measured 2026-11-27 with the
   darwin-arm64 binary on copies of three test apps (a new 11.12.1 app, the 11.16 CarFleet copy and a second sample app copy),

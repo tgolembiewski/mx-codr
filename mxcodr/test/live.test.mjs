@@ -139,8 +139,12 @@ test('live rule file: exec moves overlapping entities apart; never mxcli layout 
   assert.match(b, /`moved \.\.\. so they no\n  longer overlap` line\)/);
   // bundle 2026.11.27.2 (mxcli 0.34): mxcli's generate-domain-model skill, exec's reminder and lint MPR020 all name
   // `mxcli layout`; the bullet says the rule holds against them and what to do instead
-  assert.match(b, /Never run `mxcli layout` yourself, also when a skill or MPR020 names it: it rearranges\n  entities placed by hand\. Give each entity you create a `@position\(x, y\)` instead\./);
-  assert.ok(b.split('\n').length <= 3, `short: ${b.split('\n').length} lines`);
+  assert.match(b, /Never run `mxcli layout` yourself, also when a skill or MPR020 names it: it rearranges\n  entities placed by hand\./);
+  // bundle 2026.11.27.3 (extension live.132, owner decision 2026-11-27): the one exception, a module the agent created
+  // that nobody arranged, through ./mxcodr-live layout (which checks both and refuses otherwise); else a @position
+  assert.match(b, /A module you created yourself that nobody arranged: `\.\/mxcodr-live layout --module M`\n  lays it out \(it refuses otherwise\)\. Else give each entity you create a `@position\(x, y\)`\./);
+  assert.doesNotMatch(b, /`mxcli layout --module/, 'never mxcli layout with a module: only the extension\'s command');
+  assert.ok(b.split('\n').length <= 4, `short: ${b.split('\n').length} lines`);
   assert.ok(at > lr.indexOf('- `exec` prints one line per statement') && at < lr.indexOf('- `conflict` means'), 'right after the verdict bullet');
   assert.doesNotMatch(readTemplate('mxcodr.md'), /mxcli layout|no longer overlap/, 'file mode has no exec wrapper: nothing is automatic there');
 });
