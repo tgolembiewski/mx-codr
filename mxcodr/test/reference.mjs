@@ -28,7 +28,9 @@ import { fileURLToPath } from 'node:url';
 // live.131: moved to bundle 2026.11.27.2's commit (00b35903: mxcli 0.34.0, PIN and its digests; the live rule's layout
 // bullet; native-mobile's CE6089 row)
 // live.132: moved to bundle 2026.11.27.3's commit (fdc1128d: the live rule's layout bullet names ./mxcodr-live layout)
-export const REF_COMMIT = 'fdc1128d';
+// live.133: moved to bundle 2026.11.28.1's commit (b64f72a4: the naming-and-captions skill's caption polarity, the lint
+// rule MXC001 and its install step)
+export const REF_COMMIT = 'b64f72a4';
 export const BUNDLE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 let made;
