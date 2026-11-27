@@ -90,11 +90,11 @@ test(`MXC001 on a blank app with mxcli ${PIN}: the contradicting decisions and o
   ]);
   for (const v of found) assert.equal(v.severity, 'warning');
   const owner = found.find(v => v.document === 'ACT_CheckRole');
-  assert.equal(owner.message, 'Decision "Role Guest exists?" in microflow Shop.ACT_CheckRole tests "$UserRole_Guest = empty": true means it does not exist. Caption it "No role Guest?" or swap the expression to != empty and the branches.');
+  assert.equal(owner.message, 'Decision "Role Guest exists?" in microflow Shop.ACT_CheckRole tests "$UserRole_Guest = empty": true means it does not exist. Caption it "No role Guest?" (or, only if the person asks, swap the expression to != empty and the branches).');
   assert.equal(owner.suggestion, 'Change only this decision\'s caption, to "No role Guest?" (or "Role Guest missing?"), so that true answers yes. Keep its expression and its true and false branches as they are (also in a flow drawn in Studio Pro); swap them only if the person asks.');
   const byCaption = c => found.find(v => caption(v) === c);
   assert.match(byCaption('Role NoAccessAssigned exists?').message, /Caption it "No role NoAccessAssigned\?"/);
-  assert.match(byCaption('Customer missing?').message, /true means it exists\. Caption it "Customer exists\?" or swap the expression to = empty/);
+  assert.match(byCaption('Customer missing?').message, /true means it exists\. Caption it "Customer exists\?" \(or, only if the person asks, swap the expression to = empty/);
   assert.match(byCaption('Customer name set?').message, /true means it is empty\. Caption it "No customer name\?"/);
   assert.match(byCaption('Customer exists?').message, / in nanoflow Shop\.NAV_CheckCustomer /);
   // another language: the advice in words, no English caption put in its place

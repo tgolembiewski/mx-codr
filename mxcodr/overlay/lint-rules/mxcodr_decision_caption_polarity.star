@@ -13,8 +13,10 @@
 #
 # Left alone, so a clear caption is never reported:
 #   - expressions with and/or, function calls, comparisons other than with empty, rule calls and enumeration splits
-#   - captions that do not name the tested variable or member, that hold two negation words ("Not missing?"), that
-#     join two questions with and/or, or that are the expression itself
+#   - captions that do not name the tested variable (for $X/Member: the member), that hold any word besides the tested
+#     name, the existence or negation words and small words like is, the, already ("Customer has to be created?",
+#     "Customer no longer anonymous?"), that hold two negation words ("Not missing?"), that join two questions with
+#     and/or, or that are the expression itself
 #
 # The fix changes the caption only ("No role Guest?", "Role Guest missing?"): the expression and the true and false
 # branches stay as they are, in flows drawn in Studio Pro too, unless the person asks to swap them.
@@ -40,8 +42,9 @@ NEGATIVE_OTHER = ("kein", "keine", "keinen", "keiner", "keines", "nicht", "fehlt
                   "leer", "geen", "niet", "ontbreekt", "ontbreken", "zonder", "leeg")
 NEGATIVE = NEGATIVE_EN + NEGATIVE_OTHER
 JOINERS = ("and", "or", "und", "oder")
-# words left out of a suggested caption: they only carry the "exists" question
-FILLER = ("is", "are", "does", "do", "did", "was", "were", "been", "already", "still", "any", "a", "an", "set")
+# words that only carry the "exists" question: allowed in a reported caption, left out of a suggested one
+FILLER = ("is", "are", "does", "do", "did", "was", "were", "been", "already", "still", "yet", "any", "a", "an", "the",
+          "this", "set", "ist", "sind", "der", "die", "das", "ein", "eine", "gibt", "es", "de", "het", "een", "er")
 
 def _words(text):
     return [w.lower() for w in find_all(text, WORD)]
@@ -90,12 +93,14 @@ def _subject_words(parts):
                     out.append(w.lower())
     return out
 
-def _names_subject(words, subject):
-    for w in words:
-        for s in subject:
-            if w == s or (len(s) >= 4 and w.startswith(s)) or (len(w) >= 4 and s.startswith(w)):
-                return True
+def _is_subject(w, subject):
+    for s in subject:
+        if w == s or (len(s) >= 4 and w.startswith(s)) or (len(w) >= 4 and s.startswith(w)):
+            return True
     return False
+
+def _names_subject(words, subject):
+    return len([w for w in words if _is_subject(w, subject)]) > 0
 
 def _lower_first(t):
     """The first word in lower case when it is a plain word ("Role Guest" -> "role Guest"), never a name like NoRoleAssigned."""
@@ -131,7 +136,12 @@ def check():
             if [w for w in words if w in JOINERS]:
                 continue
             named = _subject_words(subject.parts)
-            if not _names_subject(words, named):
+            # a member is named itself ("Slot available?" over $Slot/Code = empty asks about the slot, not its code)
+            if not _names_subject(words, _subject_words(subject.parts[-1:]) if subject.member else named):
+                continue
+            # nothing but the tested name and the existence question: any other word may carry the meaning
+            # ("Customer has to be created?", "Customer no longer anonymous?")
+            if [w for w in words if not (_is_subject(w, named) or w in FILLER or w in POSITIVE_EN or w in POSITIVE_OTHER or _is_negative(w))]:
                 continue
             # the words of the question, without the tested name's own ($EmptySlot: "empty" is the name, not a negation)
             scan = [w for w in words if w not in named]
@@ -166,7 +176,7 @@ def check():
             else:
                 continue
             violations.append(violation(
-                message = "Decision \"%s\" in %s tests \"%s\": %s. %s or swap the expression to %s and the branches." % (caption, where, expr, meaning, advice, swap),
+                message = "Decision \"%s\" in %s tests \"%s\": %s. %s (or, only if the person asks, swap the expression to %s and the branches)." % (caption, where, expr, meaning, advice, swap),
                 location = location(module = mf.module_name, document_type = mf.document_noun_title, document_name = mf.name, document_id = mf.id),
                 suggestion = "%s, so that true answers yes. Keep its expression and its true and false branches as they are (also in a flow drawn in Studio Pro); swap them only if the person asks." % fix,
             ))

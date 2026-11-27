@@ -24,7 +24,8 @@ Bundle **2026.11.28.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34
   changes only the caption (the expression and the branches stay, also in a flow drawn in Studio Pro, unless the
   person asks). It reports a decision of a microflow or nanoflow (loop bodies included) whose expression is one
   comparison of a variable or member with `empty`, optionally inside `not(...)`, when its caption names that variable
-  or member and asks the opposite: "exists, found, available, present, assigned, has, ... set" (German vorhanden,
+  (for `$X/Member`: the member), holds nothing but that name, small words (is, the, already ...) and the question's
+  words, and asks the opposite: "exists, found, available, present, assigned, has, ... set" (German vorhanden,
   existiert, gibt es; Dutch bestaat, aanwezig) with no negation word over `= empty`, or exactly one negation word
   (no, not, missing, without, empty, ...n't; kein, nicht, fehlt; geen, niet) over `!= empty`. It skips `and`/`or`,
   calls, other comparisons, rule calls, enumeration splits, a caption that does not name what is tested, one with two

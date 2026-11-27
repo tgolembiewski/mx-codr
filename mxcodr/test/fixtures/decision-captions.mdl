@@ -80,9 +80,21 @@ end;
 /
 
 -- quiet: every caption here asks what its expression tests, or is not about existence
-create microflow "Shop"."SUB_Clear" ($Customer: Shop.Customer, $EmptySlot: Shop.Slot, $Kunde: Shop.Customer, $ErrorMessage: String)
+create microflow "Shop"."SUB_Clear" ($Customer: Shop.Customer, $EmptySlot: Shop.Slot, $Kunde: Shop.Customer, $ErrorMessage: String, $Slot: Shop.Slot)
 returns Boolean
 begin
+  @caption 'Slot available?'
+  if $Slot/Code = empty then
+    return true;
+  end if;
+  @caption 'Customer no longer anonymous?'
+  if $Customer/Name != empty then
+    return true;
+  end if;
+  @caption 'Customer has to be created?'
+  if $Customer = empty then
+    return true;
+  end if;
   @caption 'Customer found?'
   if $Customer != empty then
     return true;
