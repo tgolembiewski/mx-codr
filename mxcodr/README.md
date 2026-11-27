@@ -12,7 +12,7 @@ Bundle **2026.11.27.2** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34
   bundle, 0 differ. See *Live mode* below.
 - 2026.11.27.2 (2026-11-27, extension live.131): pinned to mxcli **0.34.0** (`PIN`, and the six `PIN_SHA256`
   digests: each asset downloaded once and checked against GitHub's published digest). Measured 2026-11-27 with the
-  darwin-arm64 binary on copies of three test apps (a new 11.12.1 app, the 11.16 CarFleet and InvoiceDesk copies),
+  darwin-arm64 binary on copies of three test apps (a new 11.12.1 app, the 11.16 CarFleet copy and a second sample app copy),
   each beside 0.33.1: the bundle's 37 MDL blocks check exactly as on 0.33.1 (20 pass and 17 fail without a project,
   the same text; with `-p --references` the same verdicts and messages); exec and lint take the same time (0.17 s and
   0.35 s on the new app), report 0.12 -> 0.13 s on CarFleet; `report --no-mx-check`'s JSON has the same keys and categories;
@@ -20,7 +20,7 @@ Bundle **2026.11.27.2** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34
   subcommands' flags are unchanged. Lint: new MPR020 (linked entities still on mxcli's placement grid, a domain model
   never laid out; **error**, one per module), MPR021 (a line through an entity it does not connect, warning), MPR022
   (an agent document naming a document the project does not have, error); report scores all three under Other.
-  CarFleet 83 -> 88 findings (1 MPR020, 4 MPR021, in its agent-built module), InvoiceDesk 10 -> 10 (lint skips
+  CarFleet 83 -> 88 findings (1 MPR020, 4 MPR021, in its agent-built module), the second sample app 10 -> 10 (lint skips
   Marketplace modules, also with `-m`). On a module of hand-placed (off-grid) entities MPR020 stays silent and MPR021
   reports a line through a box; an entity given a `@position` that is exactly a grid slot ((360, 100), (620, 100), ...:
   x = 100 + 260n, y = 100 + 280m) still counts as not laid out. `mxcli lint` now exits 1 on a
