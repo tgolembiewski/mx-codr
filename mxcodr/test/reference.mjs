@@ -25,7 +25,9 @@ import { fileURLToPath } from 'node:url';
 // live.125: moved to bundle 2026.11.25.1's commit (2bbb1a0e: the native-mobile skill, its rule line and gate entry)
 // then to its follow-up (48d3996b: the skill's testing section and the layout grid as guidance)
 // live.128: moved to bundle 2026.11.27.1's commit (847816a4: the rule's and the live rule's Marketplace publishers)
-export const REF_COMMIT = '847816a4';
+// live.131: moved to bundle 2026.11.27.2's commit (00b35903: mxcli 0.34.0, PIN and its digests; the live rule's layout
+// bullet; native-mobile's CE6089 row)
+export const REF_COMMIT = '00b35903';
 export const BUNDLE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 let made;
