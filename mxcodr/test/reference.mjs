@@ -27,7 +27,8 @@ import { fileURLToPath } from 'node:url';
 // live.128: moved to bundle 2026.11.27.1's commit (847816a4: the rule's and the live rule's Marketplace publishers)
 // live.131: moved to bundle 2026.11.27.2's commit (00b35903: mxcli 0.34.0, PIN and its digests; the live rule's layout
 // bullet; native-mobile's CE6089 row)
-export const REF_COMMIT = '00b35903';
+// live.132: moved to bundle 2026.11.27.3's commit (fdc1128d: the live rule's layout bullet names ./mxcodr-live layout)
+export const REF_COMMIT = 'fdc1128d';
 export const BUNDLE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 let made;
