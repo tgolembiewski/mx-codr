@@ -20,8 +20,10 @@ Bundle **2026.11.27.2** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34
   subcommands' flags are unchanged. Lint: new MPR020 (linked entities still on mxcli's placement grid, a domain model
   never laid out; **error**, one per module), MPR021 (a line through an entity it does not connect, warning), MPR022
   (an agent document naming a document the project does not have, error); report scores all three under Other.
-  CarFleet 83 -> 88 findings (1 MPR020, 4 MPR021, in its agent-built module), InvoiceDesk 10 -> 10; none in the
-  Studio Pro-authored Marketplace modules (WorkflowCommons' 36 entities included). `mxcli lint` now exits 1 on a
+  CarFleet 83 -> 88 findings (1 MPR020, 4 MPR021, in its agent-built module), InvoiceDesk 10 -> 10 (lint skips
+  Marketplace modules, also with `-m`). On a module of hand-placed (off-grid) entities MPR020 stays silent and MPR021
+  reports a line through a box; an entity given a `@position` that is exactly a grid slot ((360, 100), (620, 100), ...:
+  x = 100 + 260n, y = 100 + 280m) still counts as not laid out. `mxcli lint` now exits 1 on a
   model with an MPR020 (nothing here reads lint's exit code). exec now prints "Domain model M is not laid out ...
   Run: mxcli layout --module M" and mxcli's `generate-domain-model` skill says to lay out with `mxcli layout`, which
   replaces hand-made positions: `templates/live.md`'s overlap bullet now says the rule holds also when a skill or
