@@ -9,7 +9,7 @@ starter Playwright test kit. One thing runs while the agent builds, in Claude Co
 has read the project skill for it whole (since 2026.11.18.6 the gate script also understands Codex, which the Studio Pro extension wires up). `MXCODR_SKILL_GATE=0` switches it off. There is no other gate and
 no other refusal.
 
-The bundle is **2026.11.27.3**, pinned to [mxcli](https://github.com/mendixlabs/mxcli) 0.34.0.
+The bundle is **2026.11.28.1**, pinned to [mxcli](https://github.com/mendixlabs/mxcli) 0.34.0.
 
 ## What you get
 
@@ -24,6 +24,8 @@ The bundle is **2026.11.27.3**, pinned to [mxcli](https://github.com/mendixlabs/
   `requirements-interview` (ask before a bigger request, then numbered requirements), `app-docs` (the app's
   documentation as one HTML page, on request, kept current after every turn that changed the model) and
   `native-mobile` (since 2026.11.25.1: native phone apps, their layouts, widgets, sign-in and what a test can prove).
+- **Its own lint rules** (since 2026.11.28.1) in `.claude/lint-rules/mxcodr_*.star`, beside mxcli's: MXC001
+  warns about a decision caption that asks the opposite of what its expression tests.
 - **A starter test kit** in `tests/` (`mx.ts`, `mx.teardown.ts`, `playwright.config.ts`, `package.json`):
   sign-in and sign-out that never leak a session, grid and form helpers, OQL checks, and a teardown that
   prints `sessions left: N`. Missing files are written; a kit file an earlier install wrote and nobody edited
