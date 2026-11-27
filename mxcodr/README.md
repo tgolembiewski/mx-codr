@@ -1,6 +1,6 @@
 # mx-codr harness (v2, skills only)
 
-Bundle **2026.11.25.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.33.1** (`PIN`). The design is
+Bundle **2026.11.27.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.33.1** (`PIN`). The design is
 `docs/plans/open/plan-harness-v2-skills-only.md` (owner decision 2026-10-31: the gate goes).
 
 - Live mode (2026-11-05, same bundle 2026.11.05.2, nothing changes for file mode): the Studio Pro extension
@@ -10,6 +10,14 @@ Bundle **2026.11.25.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.33
   (the release digests of the pinned mxcli, which the extension's setup checks its download against). A file-mode install
   writes byte for byte what it did: 321 files over 12 agent and coverage combinations (rule files, skills, test kit, film recorder, coverage check; re-measured for stage 4, and again for stage 4c's films) compared with the committed
   bundle, 0 differ. See *Live mode* below.
+- 2026.11.27.1 (2026-11-27, extension live.128): **publishers the person allowed**. The owner wrote in `my-rules.md` that
+  one more Marketplace publisher is allowed, but `./mxcodr-live marketplace install` still refused its module. The
+  extension now has a per-app list, Rules > Allowed Marketplace publishers, that only the person changes in the pane
+  (kept in the person's own folder; `my-rules.md` does not count). `templates/mxcodr.md` line 39: "Marketplace widgets
+  and modules only from publisher Mendix or Mendix Labs, or one the person allowed in the mx-codr pane (Rules > Allowed
+  Marketplace publishers); never allow one yourself, ask the person." (still 39 lines). `templates/live.md`: the
+  Marketplace bullet names the list, and says a publisher named only in `my-rules.md` is refused, so the agent asks
+  the person to add it there. Tests: `app-docs.test.mjs`, `live.test.mjs`.
 - 2026.11.25.1 (2026-11-25, extension live.125): **the `native-mobile` skill**. Measured the same day (Mendix 11.12.1,
   Native Mobile Resources 12.3.0, mxcli 0.33.1, Claude Code with Sonnet building a native task app on the harness): `mx
   check` ended at 0 errors, but the agent used no Native Mobile Resources widget, found the anonymous-access rule
@@ -954,7 +962,7 @@ live mode changes in the texts (`overlay/lib/live.mjs`):
   the session count from the teardown line, CE0463 fixed by the person in Studio Pro;
 - `files-and-images`: the agent installs the File Uploader itself with `./mxcodr-live marketplace install 235351`
   (Studio Pro's own Marketplace import, through its internal `mendix.MarketplaceInstallApi`; publishers Mendix or
-  Mendix Labs only, an existing module refused; Studio Pro must be signed in and mxcli logged in); a newer version of
+  Mendix Labs, plus those the person added under Rules > Allowed Marketplace publishers (since 2026.11.27.1), an existing module refused; Studio Pro must be signed in and mxcli logged in); a newer version of
   a module the app has goes in with `./mxcodr-live marketplace update` (since bundle 2026.11.17.5);
   asking the person is the fallback when the command refuses;
 - `module-structure/reference/marketplace-ext.md`: a newer version through `./mxcodr-live marketplace update` (additions

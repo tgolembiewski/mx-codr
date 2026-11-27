@@ -68,7 +68,8 @@ You work in the mx-codr pane inside Studio Pro (`MXCODR_TERMINAL=1`), or a `*.mp
   what Studio Pro saved, the right `mx` for the app's version).
 - Step 3 of `CLAUDE.md`'s "Finishing a change" does not apply here: never write or read `FINDINGS.md`. Say what you
   found and how you verified it in your answer; the project brain takes only what its rule's three triggers name.
-- Marketplace modules (publishers Mendix or Mendix Labs only): `./mxcodr-live marketplace install <id|name>`
+- Marketplace modules (publishers Mendix or Mendix Labs, plus those the person added under Rules > Allowed Marketplace
+  publishers; one named only in my-rules.md is refused: ask the person to add it there): `./mxcodr-live marketplace install <id|name>`
   (`marketplace search <words>` finds the id); a newer version with `./mxcodr-live marketplace update <id|name>
   --plan-only` first: tell the person what the plan prints and ask; the real run only after their yes. After the
   app's Mendix version changed, or after a failed build, `./mxcodr-live marketplace outdated`. Each prints its next

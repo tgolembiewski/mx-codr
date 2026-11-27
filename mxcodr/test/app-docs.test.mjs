@@ -45,7 +45,7 @@ test('the rule sentence: in every shape of the rule text (file, coverage, live, 
       assert.deepEqual(checkRule(t), []);
       const off = ruleText(dir, undefined, { ...opts, skillsOff: [...(opts.skillsOff ?? []), 'app-docs'] });
       assert.ok(!off.includes('app-docs'), `${dir} ${JSON.stringify(opts)}: switched off, the rule no longer names it`);
-      assert.match(off, /Marketplace widgets only from publisher Mendix or Mendix Labs\.\n/);
+      assert.match(off, /Marketplace widgets and modules only from publisher Mendix or Mendix Labs, or one the person allowed in the mx-codr pane \(Rules > Allowed Marketplace publishers\); never allow one yourself, ask the person\.\n/);
     }
   assert.ok(mdcText().includes(DOCS_SENTENCE));
   const d = tmp();
