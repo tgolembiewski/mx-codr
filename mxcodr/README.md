@@ -1,6 +1,6 @@
 # mx-codr harness (v2, skills only)
 
-Bundle **2026.11.27.3** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34.0** (`PIN`). The design is
+Bundle **2026.11.28.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34.0** (`PIN`). The design is
 `docs/plans/open/plan-harness-v2-skills-only.md` (owner decision 2026-10-31: the gate goes).
 
 - Live mode (2026-11-05, same bundle 2026.11.05.2, nothing changes for file mode): the Studio Pro extension
@@ -10,6 +10,29 @@ Bundle **2026.11.27.3** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34
   (the release digests of the pinned mxcli, which the extension's setup checks its download against). A file-mode install
   writes byte for byte what it did: 321 files over 12 agent and coverage combinations (rule files, skills, test kit, film recorder, coverage check; re-measured for stage 4, and again for stage 4c's films) compared with the committed
   bundle, 0 differ. See *Live mode* below.
+- 2026.11.28.1 (2026-11-28, extension live.133): **a decision's caption asks what its expression tests**. The owner
+  found a decision captioned "Role ... exists?" over `$UserRole_... = empty`: its true branch runs when the role does
+  not exist. (1) `skills/naming-and-captions`: a new part under *Decision captions*, "The caption asks what the
+  expression tests" (true = yes; a table for `= empty`, `!= empty`, `not(...)`, a boolean `= false` and an `and`
+  condition; flipping an expression rewords its caption in the same edit), a checklist line, and the skill's own first
+  example fixed (`'Waiting for approval?'` over `!= Pending` asked the opposite; now `'Approval already decided?'`).
+  (2) mx-codr's first own lint rule, **MXC001** (`overlay/lint-rules/mxcodr_decision_caption_polarity.star`, warning,
+  category naming), written into the app's `.claude/lint-rules/` on every install (`install/lint-rules-copy.mjs`
+  `copyLintRules`, a step of its own; an `mxcodr_*.star` the bundle no longer ships is removed, mxcli's and the
+  person's files stay). `mxcli lint` and `mxcli report` run it beside mxcli's rules, so the agent's lint and the
+  Studio Pro extension's Quality tab show it, with the rule's header as the tab's explanation and a suggestion that
+  changes only the caption (the expression and the branches stay, also in a flow drawn in Studio Pro, unless the
+  person asks). It reports a decision of a microflow or nanoflow (loop bodies included) whose expression is one
+  comparison of a variable or member with `empty`, optionally inside `not(...)`, when its caption names that variable
+  or member and asks the opposite: "exists, found, available, present, assigned, has, ... set" (German vorhanden,
+  existiert, gibt es; Dutch bestaat, aanwezig) with no negation word over `= empty`, or exactly one negation word
+  (no, not, missing, without, empty, ...n't; kein, nicht, fehlt; geen, niet) over `!= empty`. It skips `and`/`or`,
+  calls, other comparisons, rule calls, enumeration splits, a caption that does not name what is tested, one with two
+  negation words, one with and/or, and one that is the expression itself; a word that is part of the tested name
+  ($EmptySlot's "empty") does not count. Measured with mxcli 0.34.0 on a new 11.12.1 app: survives `mxcli init
+  --sync-skills` and `--all-tools`; the finding reaches `report --format json --no-mx-check` with its suggestion.
+  Tests: `lint-rules.test.mjs` (static, and the rule run by the pinned mxcli on a new app when MxBuild 11.12.1 is
+  cached), `init-survival.test.mjs`, `skills-clean.test.mjs` (MXC codes may stand in a skill).
 - 2026.11.27.3 (2026-11-27, extension live.132): **laying out a module the agent made**. Owner decision the same day:
   laying out a whole domain model is allowed when the agent created that module itself and nobody has arranged
   anything in it. `templates/live.md`'s overlap bullet keeps "never run `mxcli layout` yourself" and adds: "A module you

@@ -17,8 +17,9 @@ const GATE_WORDS = /\bgates?\b|mxgate|\.mxgate|\.mxcodr|tests\/(orient|peek|lib|
 // installer does (module-structure/marketplace-check.mjs: its baseline, owner decision 2026-11-17); the skill texts may not.
 const scriptPaths = (file, line) => (file.endsWith('.mjs') ? line.replace(/\.mxcodr\//g, '') : line);
 const VERDICT = /\bDONE\b/; // the gate's verdict word, in capitals
-// The card codes moved into prose; mxcli's own lint rule names (SEC001, CONV011 ...) and Studio Pro's CE codes may stay.
-const CODE = /\b(?!(?:CE|SEC|CONV|MPR|QUAL|ARCH|DESIGN|MOD|REU|UI|CUSTOM)\d)[A-Z]{2,10}\d{2,3}\b/;
+// The card codes moved into prose; mxcli's own lint rule names (SEC001, CONV011 ...), mx-codr's own lint rules
+// (MXC001 ..., overlay/lint-rules/, since bundle 2026.11.28.1) and Studio Pro's CE codes may stay.
+const CODE = /\b(?!(?:CE|SEC|CONV|MPR|QUAL|ARCH|DESIGN|MOD|REU|UI|CUSTOM|MXC)\d)[A-Z]{2,10}\d{2,3}\b/;
 
 test('the bundle holds the planned skills; requirements-interview installed always since 2026.11.14.2, app-docs since 2026.11.15', () => {
   const names = fs.readdirSync(dir).sort();

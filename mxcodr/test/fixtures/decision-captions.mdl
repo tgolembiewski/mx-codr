@@ -1,0 +1,132 @@
+-- MXC001's cases (test/lint-rules.test.mjs): decisions whose caption says the opposite of their expression
+-- (flagged), and clear ones that must stay quiet. Generic names only.
+create module "Shop";
+create persistent entity "Shop"."Customer" ("Name": String(100), "IsActive": Boolean default false);
+create persistent entity "Shop"."Slot" ("Code": String(20));
+
+-- flagged: the owner's case, generic names
+create microflow "Shop"."ACT_CheckRole" ($UserRole_Guest: System.UserRole)
+returns Boolean
+begin
+  @caption 'Role Guest exists?'
+  if $UserRole_Guest = empty then
+    return false;
+  end if;
+  return true;
+end;
+/
+
+-- flagged: a role whose own name holds "No" and "Assigned" (whole words only count)
+create microflow "Shop"."ACT_CheckAccessRole" ($UserRole_NoAccessAssigned: System.UserRole)
+returns Boolean
+begin
+  @caption 'Role NoAccessAssigned exists?'
+  if $UserRole_NoAccessAssigned = empty then
+    return false;
+  end if;
+  return true;
+end;
+/
+
+-- flagged: the mirror case, a member, a negation inside not(), and a German caption
+create microflow "Shop"."SUB_Flagged" ($Customer: Shop.Customer, $Kunde: Shop.Customer)
+returns Boolean
+begin
+  @caption 'Customer missing?'
+  if $Customer != empty then
+    return true;
+  end if;
+  @caption 'Customer name set?'
+  if $Customer/Name = empty then
+    return false;
+  end if;
+  @caption 'Customer doesn''t exist?'
+  if not($Customer = empty) then
+    return false;
+  end if;
+  @caption 'Kunde vorhanden?'
+  if $Kunde = empty then
+    return false;
+  end if;
+  return true;
+end;
+/
+
+-- flagged: a nanoflow
+create nanoflow "Shop"."NAV_CheckCustomer" ($Customer: Shop.Customer)
+returns Boolean
+begin
+  @caption 'Customer exists?'
+  if $Customer = empty then
+    return false;
+  end if;
+  return true;
+end;
+/
+
+-- flagged: a decision inside a loop
+create microflow "Shop"."SUB_CheckNames" ($Customers: List of Shop.Customer)
+begin
+  @annotation 'Each customer'
+  loop $Customer in $Customers
+  begin
+    @caption 'Name present?'
+    if $Customer/Name = empty then
+      @caption 'Note the customer without a name'
+      log info 'A customer has no name';
+    end if;
+  end loop;
+end;
+/
+
+-- quiet: every caption here asks what its expression tests, or is not about existence
+create microflow "Shop"."SUB_Clear" ($Customer: Shop.Customer, $EmptySlot: Shop.Slot, $Kunde: Shop.Customer, $ErrorMessage: String)
+returns Boolean
+begin
+  @caption 'Customer found?'
+  if $Customer != empty then
+    return true;
+  end if;
+  @caption 'No customer?'
+  if $Customer = empty then
+    return false;
+  end if;
+  @caption 'Customer not found?'
+  if not($Customer != empty) then
+    return false;
+  end if;
+  @caption 'Is valid?'
+  if $Customer/IsActive then
+    return true;
+  end if;
+  @caption 'Customer still inactive?'
+  if $Customer/IsActive = false then
+    return false;
+  end if;
+  @caption 'Is not empty?'
+  if $Customer != empty then
+    return true;
+  end if;
+  @caption 'Nothing found?'
+  if $Customer = empty then
+    return false;
+  end if;
+  @caption 'No longer valid?'
+  if $ErrorMessage != empty then
+    return false;
+  end if;
+  @caption 'Empty slot found?'
+  if $EmptySlot != empty then
+    return true;
+  end if;
+  @caption 'Customer or slot found?'
+  if $Customer = empty or $EmptySlot = empty then
+    return false;
+  end if;
+  @caption 'Kein Kunde?'
+  if $Kunde = empty then
+    return false;
+  end if;
+  return true;
+end;
+/
