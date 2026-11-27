@@ -1,6 +1,6 @@
 # mx-codr harness (v2, skills only)
 
-Bundle **2026.11.27.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.33.1** (`PIN`). The design is
+Bundle **2026.11.27.2** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34.0** (`PIN`). The design is
 `docs/plans/open/plan-harness-v2-skills-only.md` (owner decision 2026-10-31: the gate goes).
 
 - Live mode (2026-11-05, same bundle 2026.11.05.2, nothing changes for file mode): the Studio Pro extension
@@ -10,6 +10,28 @@ Bundle **2026.11.27.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.33
   (the release digests of the pinned mxcli, which the extension's setup checks its download against). A file-mode install
   writes byte for byte what it did: 321 files over 12 agent and coverage combinations (rule files, skills, test kit, film recorder, coverage check; re-measured for stage 4, and again for stage 4c's films) compared with the committed
   bundle, 0 differ. See *Live mode* below.
+- 2026.11.27.2 (2026-11-27, extension live.131): pinned to mxcli **0.34.0** (`PIN`, and the six `PIN_SHA256`
+  digests: each asset downloaded once and checked against GitHub's published digest). Measured 2026-11-27 with the
+  darwin-arm64 binary on copies of three test apps (a new 11.12.1 app, the 11.16 CarFleet and InvoiceDesk copies),
+  each beside 0.33.1: the bundle's 37 MDL blocks check exactly as on 0.33.1 (20 pass and 17 fail without a project,
+  the same text; with `-p --references` the same verdicts and messages); exec and lint take the same time (0.17 s and
+  0.35 s on the new app), report 0.12 -> 0.13 s on CarFleet; `report --no-mx-check`'s JSON has the same keys and categories;
+  `mxcli test --local --junit` writes the same JUnit for a passing, a failing and a throwing test; the reading
+  subcommands' flags are unchanged. Lint: new MPR020 (linked entities still on mxcli's placement grid, a domain model
+  never laid out; **error**, one per module), MPR021 (a line through an entity it does not connect, warning), MPR022
+  (an agent document naming a document the project does not have, error); report scores all three under Other.
+  CarFleet 83 -> 88 findings (1 MPR020, 4 MPR021, in its agent-built module), InvoiceDesk 10 -> 10; none in the
+  Studio Pro-authored Marketplace modules (WorkflowCommons' 36 entities included). `mxcli lint` now exits 1 on a
+  model with an MPR020 (nothing here reads lint's exit code). exec now prints "Domain model M is not laid out ...
+  Run: mxcli layout --module M" and mxcli's `generate-domain-model` skill says to lay out with `mxcli layout`, which
+  replaces hand-made positions: `templates/live.md`'s overlap bullet now says the rule holds also when a skill or
+  MPR020 names it, and to give each new entity a `@position(x, y)` (3 lines instead of 2; the live rule 19,881 ->
+  19,978 bytes). In live mode exec's own output never reaches the agent (only the verdict lines), so the reminder is
+  not shown there. `skills/native-mobile`: the CE6089 row no longer says check only warns about a web widget on a
+  native page (0.34 refuses it, MDL-WIDGET55, measured); the reverse stays in the row. A bare `save changes` now
+  closes the page (Studio Pro's default); the skill's native Save button keeps the bare form. `init --sync-skills`
+  refreshes 17 skill files and adds mxcli's `change-data-capture` skill (no clash with ours). Not measured: a Windows
+  install, Mendix 11.17.
 - 2026.11.27.1 (2026-11-27, extension live.128): **publishers the person allowed**. The owner wrote in `my-rules.md` that
   one more Marketplace publisher is allowed, but `./mxcodr-live marketplace install` still refused its module. The
   extension now has a per-app list, Rules > Allowed Marketplace publishers, that only the person changes in the pane
@@ -890,7 +912,7 @@ has read the project skill for it whole; no verdict, no other refusals.
   change the look later), `bin/mxcli` when mxcli had to be downloaded, and `install.log` (the paths a new app
   replaced or kept, when it found any).
 
-All of these survive `./mxcli init --all-tools` and `./mxcli init --sync-skills` (mxcli 0.33.1 rewrites
+All of these survive `./mxcli init --all-tools` and `./mxcli init --sync-skills` (mxcli 0.34.0 rewrites
 `settings.json`, `.cursorrules`, `opencode.json` and the inside of its own markers, none of which we touch).
 `mxcli init` regenerates an `AGENTS.md` without its markers whole, so when the file is absent or has none the
 installer writes mxcli's empty markers first and our block after them; `--sync-skills` then fills the section.
@@ -914,7 +936,7 @@ in step 2, no theme question without a terminal or with `--yes`. On Windows, run
    `%LOCALAPPDATA%\Programs\Mendix`); none: it stops and lists what is installed, and never installs one.
    There `mxcli new` skips its first build, and a per-user Studio Pro (which mxcli cannot see) creates the app with
    its own `mx.exe create-project`, then `mxcli init`. `--no-app` stops here instead, writing nothing.
-1. **mxcli**: a found mxcli 0.33.1 (the recorded one, PATH, the app's `./mxcli`), else a download into
+1. **mxcli**: a found mxcli 0.34.0 (the recorded one, PATH, the app's `./mxcli`), else a download into
    `.mxcodr/bin/`. `./mxcli` becomes that binary when it is an earlier bundle's shim, a link to nowhere, or a
    binary that does not run here (`mxcli new` on macOS can leave a Linux one); someone else's wrapper stays.
 2. **Database**: `--db`, else the last install's, else postgres when port 5432 answers, else hsqldb.

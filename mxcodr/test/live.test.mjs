@@ -137,8 +137,10 @@ test('live rule file: exec moves overlapping entities apart; never mxcli layout 
   assert.ok(at > 0, 'the bullet is there');
   const b = lr.slice(at, lr.indexOf('\n- ', at + 3));
   assert.match(b, /`moved \.\.\. so they no\n  longer overlap` line\)/);
-  assert.match(b, /Never run `mxcli layout` yourself: it rearranges entities placed by hand\./);
-  assert.ok(b.split('\n').length <= 2, `short: ${b.split('\n').length} lines`);
+  // bundle 2026.11.27.2 (mxcli 0.34): mxcli's generate-domain-model skill, exec's reminder and lint MPR020 all name
+  // `mxcli layout`; the bullet says the rule holds against them and what to do instead
+  assert.match(b, /Never run `mxcli layout` yourself, also when a skill or MPR020 names it: it rearranges\n  entities placed by hand\. Give each entity you create a `@position\(x, y\)` instead\./);
+  assert.ok(b.split('\n').length <= 3, `short: ${b.split('\n').length} lines`);
   assert.ok(at > lr.indexOf('- `exec` prints one line per statement') && at < lr.indexOf('- `conflict` means'), 'right after the verdict bullet');
   assert.doesNotMatch(readTemplate('mxcodr.md'), /mxcli layout|no longer overlap/, 'file mode has no exec wrapper: nothing is automatic there');
 });

@@ -118,7 +118,7 @@ there. Web pages of the same app keep the browser tests. In the `requirement -> 
 
 | Code | Cause and fix |
 |---|---|
-| CE6089 | A web widget on a native page, or the reverse. `./mxcli check` only warns ("is a web widget ... on a native page"): treat that warning as an error. |
+| CE6089 | A native widget on a web page. (A web widget on a native page `./mxcli check` refuses: "is a web widget ... on a native page"; use the native widget, `staticimage` / `dynamicimage` for an image.) |
 | CE0642 | A required native widget setting left unset (a gallery's data source, a slider's attribute). `./mxcli check` only warns ("is required and not set"): treat that warning as an error. |
 | CE6086 | "Icon collection icons are not allowed on native pages": use `Icon: glyph <code>`. |
 | "No image selected" | A `nativeimage` without its image (`datasource: 'imageUrl'` with `imageUrl:`, or an image). |

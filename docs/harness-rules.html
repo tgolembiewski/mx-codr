@@ -142,7 +142,7 @@ pre.cmd { background: var(--code-bg); border-radius: 6px; padding: 10px 14px; ov
 
 <main>
 <header class="top">
-  <div class="eyebrow">mx-codr · harness v2, skills only · bundle <!--gen:bundle-->2026.11.27.1<!--/gen:bundle--> · mxcli v<!--gen:pin-->0.33.1<!--/gen:pin--></div>
+  <div class="eyebrow">mx-codr · harness v2, skills only · bundle <!--gen:bundle-->2026.11.27.2<!--/gen:bundle--> · mxcli v<!--gen:pin-->0.34.0<!--/gen:pin--></div>
   <h1>Everything the mx-codr harness does</h1>
   <p class="lede">An AI agent builds the Mendix app with mxcli. The harness gives it one short rule file it reads on every turn, <!--gen:skills-word-->twelve<!--/gen:skills-word--> skills it reads when a part of the app calls for one, and a starter kit for its Playwright tests. One thing runs while the agent builds, in Claude Code and (in the Studio Pro extension) Codex: the skill gate, which refuses a model change or a test file until the project skill for it was read whole. No other gate, no verdict.</p>
 </header>
@@ -344,14 +344,14 @@ pre.cmd { background: var(--code-bg); border-radius: 6px; padding: 10px 14px; ov
   <h2><span class="num">7</span>Changing the harness</h2>
   <ul class="items">
     <li>Edit <code>mxcodr/overlay/</code>, raise <code>BUNDLE</code> in <code>overlay/lib/mx.mjs</code>.</li>
-    <li><code>node --test &#x27;mxcodr/test/*.test.mjs&#x27;</code>: rule format, skills free of gate words, install placement per agent, the test kit, the themes, live mode (every live edit applies, no file-mode command left), and survival of <code>mxcli init</code> (with mxcli <!--gen:pin-->0.33.1<!--/gen:pin--> on PATH).</li>
+    <li><code>node --test &#x27;mxcodr/test/*.test.mjs&#x27;</code>: rule format, skills free of gate words, install placement per agent, the test kit, the themes, live mode (every live edit applies, no file-mode command left), and survival of <code>mxcli init</code> (with mxcli <!--gen:pin-->0.34.0<!--/gen:pin--> on PATH).</li>
     <li>This page and <code>docs/harness-wiring.html</code> are written by hand, except what sits between <code>&lt;!--gen:NAME--&gt;</code> markers (the bundle, the mxcli pin, the rule file and the brain rule line by line, their line counts, the number of skills and of kit files): <code>node tools/docsgen/gen.mjs</code> rewrites those from the bundle; <code>mxcodr/test/docs-pages.test.mjs</code> fails when a page is not what it writes, or does not name an installed skill or kit file.</li>
     <li>A skill edit that removes a text live mode replaces fails <code>mxcodr/test/live.test.mjs</code>: change the edit in <code>overlay/lib/live.mjs</code> with it.</li>
     <li>Measure with <code>harness-eval/bin/run.sh &lt;prompt&gt; &lt;label&gt;</code>; the score is a line in <code>harness-eval/results/results.jsonl</code>.</li>
   </ul>
 </section>
 
-<footer>Generated from the files of bundle <!--gen:bundle-->2026.11.27.1<!--/gen:bundle-->. The interactive v1 pages of the same names remain in the mx-codr repository until it is updated.</footer>
+<footer>Generated from the files of bundle <!--gen:bundle-->2026.11.27.2<!--/gen:bundle-->. The interactive v1 pages of the same names remain in the mx-codr repository until it is updated.</footer>
 </main>
 </div>
 </body>

@@ -22,7 +22,8 @@ You work in the mx-codr pane inside Studio Pro (`MXCODR_TERMINAL=1`), or a `*.mp
   statement that does not land. The statements before it are already in Studio Pro: fix the failing one
   and run only it and the ones after it, in a new script.
 - `exec` moves apart entities a statement left overlapping on a domain model diagram (its `moved ... so they no
-  longer overlap` line). Never run `mxcli layout` yourself: it rearranges entities placed by hand.
+  longer overlap` line). Never run `mxcli layout` yourself, also when a skill or MPR020 names it: it rearranges
+  entities placed by hand. Give each entity you create a `@position(x, y)` instead.
 - `conflict` means the person has unsaved edits in a document the statement touches: ask them to save
   (Ctrl/Cmd+S, or Save all on the pane's unsaved-changes bar) and run it again. Nothing was written.
 - `no change` means the app's files already have it: say that, never "it is already in Studio Pro" or "in the
