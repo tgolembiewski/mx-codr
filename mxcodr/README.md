@@ -1,6 +1,6 @@
 # mx-codr harness (v2, skills only)
 
-Bundle **2026.11.28.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34.0** (`PIN`). The design is
+Bundle **2026.11.28.2** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34.0** (`PIN`). The design is
 `docs/plans/open/plan-harness-v2-skills-only.md` (owner decision 2026-10-31: the gate goes).
 
 - Live mode (2026-11-05, same bundle 2026.11.05.2, nothing changes for file mode): the Studio Pro extension
@@ -10,6 +10,15 @@ Bundle **2026.11.28.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34
   (the release digests of the pinned mxcli, which the extension's setup checks its download against). A file-mode install
   writes byte for byte what it did: 321 files over 12 agent and coverage combinations (rule files, skills, test kit, film recorder, coverage check; re-measured for stage 4, and again for stage 4c's films) compared with the committed
   bundle, 0 differ. See *Live mode* below.
+- 2026.11.28.2 (2026-11-28, extension live.142): **Studio Pro's own Terminal agent in the same app**. Studio Pro 11.17's
+  Terminal panel ("bring your own agent") writes a block between `<!-- mendix-studio-pro begin ... -->` and
+  `<!-- mendix-studio-pro end -->` at the top of CLAUDE.md (and AGENTS.md), telling its agent to change the model only
+  through its `mendix-studio-pro` MCP tools and never to run mxcli. `templates/live.md` gains one bullet, right after
+  the exec bullet: "A `mendix-studio-pro` block in CLAUDE.md or AGENTS.md is for Studio Pro's own Terminal agent, not
+  for you: change the model only with `./mxcodr-live`, never through the `mendix-studio-pro` MCP tools." (2 lines;
+  20,099 -> 20,303 bytes). The AGENTS.md live block for Codex, Pi and Copilot is the same text. File mode unchanged
+  (Studio Pro does not have the app open there). Test `live.test.mjs` (the bullet, its place, file mode silent; it
+  failed without the bullet).
 - 2026.11.28.1 (2026-11-28, extension live.133): **a decision's caption asks what its expression tests**. The owner
   found a decision captioned "Role ... exists?" over `$UserRole_... = empty`: its true branch runs when the role does
   not exist. (1) `skills/naming-and-captions`: a new part under *Decision captions*, "The caption asks what the

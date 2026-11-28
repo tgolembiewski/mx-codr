@@ -149,6 +149,19 @@ test('live rule file: exec moves overlapping entities apart; never mxcli layout 
   assert.doesNotMatch(readTemplate('mxcodr.md'), /mxcli layout|no longer overlap/, 'file mode has no exec wrapper: nothing is automatic there');
 });
 
+test('bundle 2026.11.28.2 (extension live.142) live rule file: a mendix-studio-pro block is Studio Pro\'s own Terminal agent\'s; the model only with ./mxcodr-live, never its MCP tools; right after the exec bullet; file mode says nothing', () => {
+  const d = tmp();
+  writeRules(d, ['claude'], { live: true });
+  const lr = fs.readFileSync(path.join(d, LIVE_RULE_FILE), 'utf8');
+  const at = lr.indexOf('- A `mendix-studio-pro` block in CLAUDE.md or AGENTS.md');
+  assert.ok(at > 0, 'the bullet is there');
+  const b = lr.slice(at, lr.indexOf('\n- ', at + 3));
+  assert.match(b, /is for Studio Pro's own Terminal agent, not for you:\n  change the model only with `\.\/mxcodr-live`, never through the `mendix-studio-pro` MCP tools\./);
+  assert.ok(b.split('\n').length <= 2, `short: ${b.split('\n').length} lines`);
+  assert.ok(at > lr.indexOf('- Write each model change as an MDL script file') && at < lr.indexOf('- Create or change files'), 'right after the exec bullet');
+  assert.doesNotMatch(readTemplate('mxcodr.md'), /mendix-studio-pro/, 'file mode: no Studio Pro open, nothing to say');
+});
+
 test('live.74 live rule file: what a turn changed comes from ./mxcodr-live changes, never git; Studio Pro\'s regenerated files are named', () => {
   const t = fs.readFileSync(new URL('../overlay/templates/live.md', import.meta.url), 'utf8');
   assert.match(t, /`\.\/mxcodr-live changes list`/);

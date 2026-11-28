@@ -13,6 +13,8 @@ You work in the mx-codr pane inside Studio Pro (`MXCODR_TERMINAL=1`), or a `*.mp
   `./mxcli exec`, `mxcli -c` with a change, `./mxcli marketplace install` or any other write to the `.mpr`:
   mxcli refuses, and a write behind Studio Pro's back would be lost at its next save. Never `--force` or
   `MXCLI_ALLOW_STUDIO_PRO_OPEN`, and never `--mcp`.
+- A `mendix-studio-pro` block in CLAUDE.md or AGENTS.md is for Studio Pro's own Terminal agent, not for you:
+  change the model only with `./mxcodr-live`, never through the `mendix-studio-pro` MCP tools.
 - Create or change files (`mdlsource/*.mdl`, tests) with the Write or Edit tool, never with shell redirection,
   `printf`, `echo >` or heredocs: those ask the person every time. Write creates the folder too (no `mkdir`).
 - Run each `./mxcodr-live` command as a command of its own: no `|`, `&&`, `;` or `| tail` around it. Chained
