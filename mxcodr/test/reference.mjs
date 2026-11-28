@@ -31,7 +31,8 @@ import { fileURLToPath } from 'node:url';
 // live.133: moved to bundle 2026.11.28.1's commit (b64f72a4: the naming-and-captions skill's caption polarity, the lint
 // rule MXC001 and its install step)
 // then to its follow-up (7c3b2a52: MXC001's tighter caption check and message)
-export const REF_COMMIT = '7c3b2a52';
+// live.142: moved to bundle 2026.11.28.2's commit (60896bbe: the live rule's bullet on Studio Pro's Terminal agent)
+export const REF_COMMIT = '60896bbe';
 export const BUNDLE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 let made;
