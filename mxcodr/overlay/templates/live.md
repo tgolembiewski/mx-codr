@@ -151,7 +151,9 @@ before you start. The pane shows the list as a step bar above the chat.
   users random passwords), set one yourself as the `durable-tests` skill says (a random one in
   `tests/.env`, set on the demo users with `./mxcodr-live exec`, then `./mxcodr-live app restart`; the test app
   takes them from the saved model at every run). Never ask
-  the person for a password and never print one.
+  the person for a password and never print one. Never write a password into a script either: write
+  `Password: '{{env:DEMO_PASSWORD}}'` (or `AdminPassword: '{{env:ADMIN_PASSWORD}}'`) and `exec` fills it in from
+  `tests/.env`; it refuses a name `tests/.env` does not have.
 - The person sees your test runs in the pane's **Tests** tab (the kit's config writes the report it reads,
   `.mxcodr/tests/`): leave that folder alone. `./mxcodr-live tests status` prints what the tab shows, and
   `./mxcodr-live tests run [all | failed | browser | mdl | <file>[:line]]` (`all`, the default: every browser

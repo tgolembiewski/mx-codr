@@ -100,6 +100,11 @@ test('live durable-tests: the demo users\' password is set by the agent, never a
   assert.match(t, /create or modify demo user/);
   assert.match(t, /Never ask the person for a password, never print it/);
   assert.match(t, /\.\/mxcodr-live app restart` \(demo\n  users are written when the app starts\)/);
+  // live.152: the script names the password, never holds it
+  assert.match(t, /Password: '\{\{env:DEMO_PASSWORD\}\}'/);
+  assert.doesNotMatch(t, /Password: '<it>'/);
+  const rule = fs.readFileSync(new URL('../overlay/templates/live.md', import.meta.url), 'utf8');
+  assert.match(rule, /Never write a password into a script either: write\n  `Password: '\{\{env:DEMO_PASSWORD\}\}'`/);
 });
 
 test('live rule file overrides CLAUDE.md on mx: problems and mxcheck, never a hand-built mxbuild path', () => {
