@@ -1,6 +1,7 @@
 // A kit file an earlier mx-codr wrote and the person never edited is replaced with the current kit on a reinstall or
 // setup (copyTestKit, overlay/lib/kit-shipped.json); an edited one stays and is named once. Measured need: 5f8d6bb6
 // fixed signOut's anonymous-session leak in tests/mx.ts, and every app installed before kept the leaking copy.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

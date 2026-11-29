@@ -1,6 +1,7 @@
 // Live mode (the Studio Pro extension, lib/live.mjs): the same texts with the live edits. File mode stays as it was.
 // Here the rule texts and the skills; the kit, the film and the Tests tab's wiring are in live-kit.test.mjs, skills switched
 // off in live-skillsoff.test.mjs, what they share in live-fixture.mjs.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

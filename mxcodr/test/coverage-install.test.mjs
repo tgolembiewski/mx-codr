@@ -2,6 +2,7 @@
 // --no-coverage, off without a terminal and a flag, the choice kept on a reinstall. Off writes exactly what an
 // install without the option writes; on swaps the rule file's done sentence, installs requirements-interview,
 // points durable-tests at tests/coverage.mjs and writes that script. On stub apps, as install.test.mjs: no mxcli.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

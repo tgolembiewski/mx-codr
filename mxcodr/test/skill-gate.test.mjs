@@ -1,5 +1,6 @@
 // The skill gate (lib/skill-gate.mjs, bundle 2026.11.18.2): which project skills a model write or a test file needs,
 // what counts as having read one, the deny before and the pass after, failing open, and the installer's wiring.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

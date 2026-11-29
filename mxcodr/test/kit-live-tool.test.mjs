@@ -3,6 +3,7 @@
 // ./mxcli oql as before. Since live.60 the tool is no longer in <app>/.mxcodr/live/, and a kit that still looked there
 // fell back to ./mxcli, which cannot reach Studio Pro's run: every spec using oql() failed (11.12.1, 2026-11-10).
 // The TypeScript is stripped by Node itself (Node >= 22.13); execFileSync is a fake that records what it was asked.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

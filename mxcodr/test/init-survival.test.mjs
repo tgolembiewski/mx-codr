@@ -1,5 +1,6 @@
 // The probe of plan section 4 as a repeatable test: what we install survives `mxcli init --all-tools`
 // and `mxcli init --sync-skills`. Runs the pinned mxcli found on PATH; skipped when there is none.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

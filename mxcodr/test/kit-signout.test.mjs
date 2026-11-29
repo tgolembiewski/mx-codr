@@ -1,6 +1,7 @@
 // signOut's branches in the kit's tests/mx.ts, run without an app or a browser: the TypeScript is stripped by
 // Node itself (node:module stripTypeScriptTypes, Node >= 22.13), @playwright/test and node:child_process are
 // swapped for fakes, and a fake page records what signOut asks of the browser and the server.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

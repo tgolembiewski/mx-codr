@@ -1,5 +1,6 @@
 // Live mode (the Studio Pro extension): skills switched off in the Rules tab (lib/skilloff.mjs) leave the rule texts
 // and wait in .mxcodr/skills-off/. The other live texts: live.test.mjs.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

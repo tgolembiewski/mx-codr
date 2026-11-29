@@ -1,6 +1,7 @@
 // live.124 (bundle 2026.11.24.1): every child_process call the bundle ships says windowsHide: true. Measured in the
 // Windows VM (Studio Pro 11.12.8, 2026-11-24): a node script the pane starts has no visible console, and each console
 // program it spawned without the option (mxcli.exe, git) flashed a black window of its own.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

@@ -2,6 +2,7 @@
 // writes, and MXC001 run by the pinned mxcli on a blank app that MxBuild 11.12.1's `mx create-project` makes (skipped
 // without the pinned mxcli on PATH or without that MxBuild in ~/.mxcli/mxbuild; `mxcli new` is not used: its later
 // steps download and build, and hung for minutes on this machine, measured 2026-11-28).
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -15,7 +16,7 @@ import { copyLintRules, LINT_RULES_DIR } from '../overlay/install.mjs';
 const SRC = fileURLToPath(new URL('../overlay/lint-rules/', import.meta.url));
 const FIXTURE = fileURLToPath(new URL('./fixtures/decision-captions.mdl', import.meta.url));
 const RULE = 'mxcodr_decision_caption_polarity.star';
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'mxcodr-lint-'));
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'l-'));
 const meta = (text, k) => new RegExp(`^${k}\\s*=\\s*"([^"]*)"`, 'm').exec(text)?.[1];
 
 test('the bundle ships its lint rules as mxcodr_*.star, each with its own MXC id, a warning, and an explanation header', () => {

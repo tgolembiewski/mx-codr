@@ -2,6 +2,7 @@
 // `mxcli brain init` on every install when docs/brain/ is missing (not only with coverage on), the brain rule
 // (templates/brain.md) in the always-on rule text of every agent, and requirements-interview's panel / no-panel
 // wording (MXCODR_PANEL=1: the person approves in mx-codr's panel; without it: in the chat). On stub apps, no mxcli.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

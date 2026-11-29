@@ -1,5 +1,6 @@
 // The installer's file placement, on a stub app (a folder with an .mpr and marker files): no mxcli needed.
 // The mxcli steps (setup, --sync-skills, boot) are proven by the end-to-end probe, not here.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -2,6 +2,7 @@
 // and edited snippets in it; the module's update deleted them). The texts say so (the rule file, live.md, module-structure,
 // reuse-and-snippets) and module-structure's marketplace-check.mjs warns about what is there anyway. No mxcli, no
 // network: the diffs are mxcli 0.32's `marketplace diff --json` output as measured on a scratch app (mxcli new 11.12.1).
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

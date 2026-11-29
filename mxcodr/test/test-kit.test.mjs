@@ -1,5 +1,6 @@
 // The starter test kit the installer copies into tests/ (overlay/templates/tests/): generic for any Mendix
 // app, every export documented by the Mendix fact it relies on, and the names the durable-tests skill lists.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

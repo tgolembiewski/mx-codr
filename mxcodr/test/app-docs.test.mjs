@@ -1,6 +1,7 @@
 // The app documentation skill (owner-approved 2026-11-15): installed always, for every agent; one sentence in the
 // always-on rule text (the end-of-turn update once docs/app-docs.html exists), gone when the skill is switched off;
 // the fingerprint the agent writes and the mx-codr panel recomputes ignores layout-only changes. No mxcli: a fake runner.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
