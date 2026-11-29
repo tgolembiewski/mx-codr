@@ -30,7 +30,10 @@ export function withoutGateHooks(cfg) {
 export function withGateHooks(cfg, command = fileModeCommand) {
   withoutGateHooks(cfg);
   cfg.hooks = cfg.hooks ?? {};
-  cfg.hooks.PreToolUse = [...(cfg.hooks.PreToolUse ?? []), { matcher: PRE_MATCHER, hooks: [{ type: 'command', command: command('pre'), timeout: 15 }] }];
+  // bundle 2026.11.29.2: the gate refuses when it crashes, cannot start or times out (Claude Code 2.1.295+ "onFailure":
+  // "block"); without it the write runs, and since Claude Code 2.1.329 also from Code Mode (CHANGELOG 2.1.329). Only the
+  // gate: post and reset only record, and a record that fails makes the gate refuse later, never let something through
+  cfg.hooks.PreToolUse = [...(cfg.hooks.PreToolUse ?? []), { matcher: PRE_MATCHER, hooks: [{ type: 'command', command: command('pre'), timeout: 15, onFailure: 'block' }] }];
   cfg.hooks.PostToolUse = [...(cfg.hooks.PostToolUse ?? []), { matcher: POST_MATCHER, hooks: [{ type: 'command', command: command('post'), timeout: 15 }] }];
   cfg.hooks[RESET_EVENT] = [...(cfg.hooks[RESET_EVENT] ?? []), { matcher: RESET_MATCHER, hooks: [{ type: 'command', command: command('reset'), timeout: 15 }] }];
   return cfg;

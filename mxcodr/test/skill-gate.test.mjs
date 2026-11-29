@@ -216,7 +216,7 @@ test('installSkillGate: the script in .mxcodr/, two hooks in settings.local.json
   assert.equal(fs.readFileSync(path.join(d, SKILL_GATE), 'utf8'), fs.readFileSync(GATE, 'utf8'));
   const s = JSON.parse(fs.readFileSync(path.join(d, '.claude/settings.local.json'), 'utf8'));
   assert.deepEqual(s.permissions, { allow: ['Bash(npm test)'] });
-  assert.deepEqual(s.hooks.PreToolUse, [mine, { matcher: PRE_MATCHER, hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/.mxcodr/skill-gate.mjs" pre', timeout: 15 }] }], 'once, after the person\'s');
+  assert.deepEqual(s.hooks.PreToolUse, [mine, { matcher: PRE_MATCHER, hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/.mxcodr/skill-gate.mjs" pre', timeout: 15, onFailure: 'block' }] }], 'once, after the person\'s');
   assert.deepEqual(s.hooks.PostToolUse, [{ matcher: POST_MATCHER, hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/.mxcodr/skill-gate.mjs" post', timeout: 15 }] }]);
   assert.deepEqual(s.hooks.SessionStart, [{ matcher: 'compact', hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/.mxcodr/skill-gate.mjs" reset', timeout: 15 }] }], 'bundle 2026.11.20: the reset after a compaction, once');
   assert.ok(fileModeCommand('pre').includes(MARK));

@@ -1,6 +1,6 @@
 # mx-codr harness (v2, skills only)
 
-Bundle **2026.11.29.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34.0** (`PIN`). The design is
+Bundle **2026.11.29.2** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34.0** (`PIN`). The design is
 `docs/plans/open/plan-harness-v2-skills-only.md` (owner decision 2026-10-31: the gate goes).
 
 - Live mode (2026-11-05, same bundle 2026.11.05.2, nothing changes for file mode): the Studio Pro extension
@@ -10,6 +10,14 @@ Bundle **2026.11.29.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34
   (the release digests of the pinned mxcli, which the extension's setup checks its download against). A file-mode install
   writes byte for byte what it did: 321 files over 12 agent and coverage combinations (rule files, skills, test kit, film recorder, coverage check; re-measured for stage 4, and again for stage 4c's films) compared with the committed
   bundle, 0 differ. See *Live mode* below.
+- 2026.11.29.2 (2026-11-29, extension live.153): **the skill gate refuses when it fails**. Claude Code 2.1.329 changed
+  Code Mode so a PreToolUse hook that errors no longer refuses the tool call; a hook that must refuse needs
+  `"onFailure": "block"` (Claude Code 2.1.295+). The gate's PreToolUse entry (`lib/skill-gate/hooks.mjs`) now has it, so
+  a gate that crashes, cannot start or times out refuses the write instead of letting it through (measured on Claude
+  Code 2.1.332 with a hook that cannot start: without it the command ran, with it it was refused). Post and reset only
+  record, and stay as they were. The bundle's tests leave nothing in the temp folder: each test file imports
+  `test/temp-root.mjs` first, which points the temp folder at one of the run's own, removed at exit
+  (`temp-root.test.mjs` checks every file does).
 - 2026.11.29.1 (2026-11-29, extension live.152): **a script names a password, never holds it**. In a test app the
   agent had left three `.mxcodr/tmp-*.mdl` scripts with MxAdmin's and the demo users' passwords in clear text.
   `templates/live.md` (the demo users' password bullet) and the live edit of `durable-tests` now say to write
