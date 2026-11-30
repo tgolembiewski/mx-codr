@@ -32,7 +32,7 @@ import { fileURLToPath } from 'node:url';
 // rule MXC001 and its install step)
 // then to its follow-up (7c3b2a52: MXC001's tighter caption check and message)
 // live.142: moved to bundle 2026.11.28.2's commit (60896bbe: the live rule's bullet on Studio Pro's Terminal agent)
-export const REF_COMMIT = 'f0833aae';
+export const REF_COMMIT = '47022cc8';
 export const BUNDLE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 let made;
