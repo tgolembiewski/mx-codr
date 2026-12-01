@@ -8,6 +8,7 @@
 //     output (custom_tool_call_output) before the next cell's hooks run;
 //   - exit 2 with the reason on stderr blocks a nested Bash call and an apply_patch ("Command blocked by PreToolUse
 //     hook: <reason>").
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

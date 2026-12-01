@@ -1,5 +1,6 @@
 // install.sh with no folder named, --help, --no-app, and creating the app when the folder has none (as v1 did).
 // mxcli is never run: install.sh stops at --no-app before it is looked for, and createApp gets a fake runner.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -20,7 +21,7 @@ function project(name = 'proj') {
   fs.cpSync(bundle, path.join(d, 'mxcodr'), { recursive: true, filter: s => !s.includes(`${path.sep}test${path.sep}fixtures`) });
   return d;
 }
-const sh = (cwd, ...args) => spawnSync('bash', [path.join(cwd.split(`${path.sep}mxcodr`)[0], 'mxcodr', 'install.sh'), ...args], { cwd, encoding: 'utf8', timeout: 60000, env: { ...process.env, PATH: process.env.PATH } });
+const sh = (cwd, ...args) => spawnSync('bash', [path.join(cwd.replace(/[\\/]mxcodr(?:[\\/].*)?$/, ''), 'mxcodr', 'install.sh'), ...args], { cwd, encoding: 'utf8', timeout: 60000, env: { ...process.env, PATH: process.env.PATH } });
 
 test('install.sh --help prints the usage and exits 0', () => {
   const d = project();

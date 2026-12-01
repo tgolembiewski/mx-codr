@@ -268,7 +268,7 @@ function cli(argv) {
   const name = resolveTheme(cmd);
   if (!name) { console.error(`no theme '${cmd}': node .mxcodr/theme.mjs lists them`); return 2; }
   const mxcli = [inst.mxcli?.path, path.join(app, 'mxcli'), 'mxcli'].find(m => m === 'mxcli' || (m && fs.existsSync(m)));
-  const run = args => spawnSync(mxcli, args, { cwd: app, encoding: 'utf8', env: { ...process.env, MXCLI_QUIET: '1' } });
+  const run = args => spawnSync(mxcli, args, { cwd: app, encoding: 'utf8', env: { ...process.env, MXCLI_QUIET: '1' }, windowsHide: true });
   const r = applyTheme({ app, mpr, choice: { name, how: 'flag' }, run });
   console.log(r.line);
   if (!r.ok) return 1;

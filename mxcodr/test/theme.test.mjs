@@ -1,6 +1,7 @@
 // The app's look: the theme the installer offers, on a stub app. mxcli is a stub `run` that writes what
 // `mxcli theme create/apply/remove` write (measured on mxcli 0.28.0, probe-v2-theme, and confirmed identical on 0.29.0 (2026-11-01) and 0.30.0 (2026-11-04)); the real
 // mxcli run is the end-to-end proof in the README.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

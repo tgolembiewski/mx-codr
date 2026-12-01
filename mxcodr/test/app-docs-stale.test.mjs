@@ -5,6 +5,7 @@
 // mxcli 0.31 -> 0.32 changed 3 of 6 module hashes on the same model (DESCRIBE's wording). The fix: the model's own
 // files are the witness (the .mpr and mprcontents/, the same bytes whatever mxcli reads them); the DESCRIBE parts only
 // say which part changed, and only when the witness did. No mxcli: a fake runner.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

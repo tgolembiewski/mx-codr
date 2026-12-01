@@ -1,5 +1,6 @@
 // Live mode (the Studio Pro extension, lib/live.mjs): the test kit, the film recorder and the Tests tab's wiring of a
 // Playwright config, with the live edits; file mode stays as it was. The rule texts and skills: live.test.mjs.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -4,6 +4,7 @@
 // text, and what each step returns), what the installer prints and writes end to end with a stand-in mxcli, and what
 // the copies it leaves in the app (tests/film.mjs, the skill gate) print when they run. No list of intended changes:
 // a commit that changes the bundle's behaviour moves REF_COMMIT (a raise of BUNDLE alone does not need to).
+import './temp-root.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

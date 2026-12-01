@@ -13,6 +13,8 @@ You work in the mx-codr pane inside Studio Pro (`MXCODR_TERMINAL=1`), or a `*.mp
   `./mxcli exec`, `mxcli -c` with a change, `./mxcli marketplace install` or any other write to the `.mpr`:
   mxcli refuses, and a write behind Studio Pro's back would be lost at its next save. Never `--force` or
   `MXCLI_ALLOW_STUDIO_PRO_OPEN`, and never `--mcp`.
+- A `mendix-studio-pro` block in CLAUDE.md or AGENTS.md is for Studio Pro's own Terminal agent, not for you:
+  change the model only with `./mxcodr-live`, never through the `mendix-studio-pro` MCP tools.
 - Create or change files (`mdlsource/*.mdl`, tests) with the Write or Edit tool, never with shell redirection,
   `printf`, `echo >` or heredocs: those ask the person every time. Write creates the folder too (no `mkdir`).
 - Run each `./mxcodr-live` command as a command of its own: no `|`, `&&`, `;` or `| tail` around it. Chained
@@ -21,6 +23,10 @@ You work in the mx-codr pane inside Studio Pro (`MXCODR_TERMINAL=1`), or a `*.mp
   `no change`, `refused by mxcli`, `refused`, `Studio Pro error`, `conflict` or `drift`, and stops at the first
   statement that does not land. The statements before it are already in Studio Pro: fix the failing one
   and run only it and the ones after it, in a new script.
+- `exec` moves apart entities a statement left overlapping on a domain model diagram (its `moved ... so they no
+  longer overlap` line). Never run `mxcli layout` yourself, also when a skill or MPR020 names it: it rearranges
+  entities placed by hand. A module you created yourself that nobody arranged: `./mxcodr-live layout --module M`
+  lays it out (it refuses otherwise). Else give each entity you create a `@position(x, y)`.
 - `conflict` means the person has unsaved edits in a document the statement touches: ask them to save
   (Ctrl/Cmd+S, or Save all on the pane's unsaved-changes bar) and run it again. Nothing was written.
 - `no change` means the app's files already have it: say that, never "it is already in Studio Pro" or "in the
@@ -66,7 +72,8 @@ You work in the mx-codr pane inside Studio Pro (`MXCODR_TERMINAL=1`), or a `*.mp
   what Studio Pro saved, the right `mx` for the app's version).
 - Step 3 of `CLAUDE.md`'s "Finishing a change" does not apply here: never write or read `FINDINGS.md`. Say what you
   found and how you verified it in your answer; the project brain takes only what its rule's three triggers name.
-- Marketplace modules (publishers Mendix or Mendix Labs only): `./mxcodr-live marketplace install <id|name>`
+- Marketplace modules (publishers Mendix or Mendix Labs, plus those the person added under Rules > Allowed Marketplace
+  publishers; one named only in my-rules.md is refused: ask the person to add it there): `./mxcodr-live marketplace install <id|name>`
   (`marketplace search <words>` finds the id); a newer version with `./mxcodr-live marketplace update <id|name>
   --plan-only` first: tell the person what the plan prints and ask; the real run only after their yes. After the
   app's Mendix version changed, or after a failed build, `./mxcodr-live marketplace outdated`. Each prints its next
@@ -76,6 +83,9 @@ You work in the mx-codr pane inside Studio Pro (`MXCODR_TERMINAL=1`), or a `*.mp
   then. Never add a document to an installed Marketplace module or change one in it: an update deletes the one and
   undoes the other (the one exception: texts written by `./mxcodr-live translate`). The
   `download-marketplace-content` skill's install and update steps write the `.mpr`: not here.
+- A Marketplace widget (same publishers) goes in with the same `./mxcodr-live marketplace install <id|name>`: new
+  widgets only. Then place it yourself: `./mxcli widget extract --mpk widgets/<file>` (the file it prints) and the
+  `custom-widgets` skill; never ask the person to drag it from the toolbox.
 - `MyFirstModule` is the person's: never drop or rename it without asking them first (the
   `module-structure` skill says how to tell the untouched starter from their own work). A module rename is
   theirs, in Studio Pro (right-click > Rename); never `rename module` through `./mxcodr-live exec`.
@@ -113,26 +123,40 @@ before you start. The pane shows the list as a step bar above the chat.
   they are in a Marketplace module's Java (`Java in Marketplace module ...`), update that module with the
   `marketplace update` command the reason names (`--plan-only` first, then ask the person); never edit a
   Marketplace module's Java, the update overwrites it. Errors in the app's own modules: fix them in their Java.
-- **Starting the app is asked.** `app run` on a stopped app, `app restart`, and a test run (`tests run`, `affected`,
-  `film`) that finds the app stopped show the person a card in the pane first and wait up to 10 minutes for it: give
-  the command a 10-minute timeout. A test run starts a stopped app itself (no `app run` needed first). Updating a
-  running app (`app run`, the deploy before tests) is not asked. On `not started: the person chose not to run the app
+- **Starting the app is asked.** `app run` on a stopped app and `app restart` show the person a card in the pane
+  first and wait up to 10 minutes for it: give the command a 10-minute timeout. A test run needs no Studio Pro run
+  (below). Updating a running app (`app run`) is not asked. On `not started: the person chose not to run the app
   now` (exit 3), do not run it again unasked: tell them what is ready to test. No answer, or no pane to ask: the same.
-- When `app run` fails, a page shows an error, or a test fails on something the server did, read the app's
-  console: `./mxcodr-live logs --since 5m --level warning` (`--tail 200`, `--follow` while you reproduce it;
-  with the app stopped it shows the run's files under `deployment/log/`).
-- After you ran the app or the tests, check what the running app logged: `./mxcodr-live logs --errors --since-turn`
-  (each error once, with its count and the app's own frames). Fix the real ones; an error a test provoked on purpose
-  (a validation message) needs nothing. Nothing pushes these errors to you, in the Chat or the Terminal: run the command yourself.
-- Browser checks and the Playwright suite run against Studio Pro's run: the URL from `./mxcodr-live app
-  status` (normally `http://localhost:8080`) goes into `tests/.env` as `APP_URL`. Read the running app's data
-  with `./mxcodr-live oql "select ..."` (`--json` prints what `./mxcli oql --json` prints; a select only), never
-  `./mxcli oql` (it cannot reach Studio Pro's run); the kit's `oql()` and session lines use it too. It says when
-  the app is not running: run it first. Sign out at the end of every test.
+- When `app run` fails or a page shows an error, read the app's console: `./mxcodr-live logs --since 5m --level
+  warning` (`--tail 200`, `--follow` while you reproduce it; with the app stopped it shows the run's files under
+  `deployment/log/`). When a test of `./mxcodr-live tests` fails on something the server did, read the test app's
+  log instead: `.mxcodr/tests/runtime.log` (the last run's; `logs` reads Studio Pro's run, not the test app).
+- After you ran the app, check what the running app logged: `./mxcodr-live logs --errors --since-turn` (each error
+  once, with its count and the app's own frames); after a test run, the `ERROR` lines of
+  `.mxcodr/tests/runtime.log`. Fix the real ones; an error a test provoked on purpose (a validation message) needs
+  nothing. Nothing pushes these errors to you, in the Chat or the Terminal: run the command yourself.
+- Browser checks of your own run against Studio Pro's run: the URL from `./mxcodr-live app status` (normally
+  `http://localhost:8080`) goes into `tests/.env` as `APP_URL`. Read the running app's data with
+  `./mxcodr-live oql "select ..."` (`--json` prints what `./mxcli oql --json` prints; a select only), never
+  `./mxcli oql` (it cannot reach Studio Pro's run). It says when the app is not running: run it first. Sign out
+  at the end of every test.
+- **The suite runs on a test app of its own.** `./mxcodr-live tests run|affected|film` (and the Tests tab) boot a
+  copy of what Studio Pro saved on free ports with an **empty database plus the app's after-startup data**, new
+  for every run and deleted after it: the person's database never gets test data. The kit's `oql()` and session
+  lines read that test app during the run. So a test creates the data it needs at its start (through the UI, or
+  a setup step in `beforeAll`), never counting on records someone made by hand. A test that fails on an empty
+  list, an empty drop-down or an OQL count of 0 gets `hint: the test database starts empty: create the data this
+  test needs at its start`: add that data to the test (or, when the app itself needs it, to its after-startup
+  microflow), never to the person's app. Unsaved editor changes are not in the copy: `./mxcodr-live save` first.
+  Its server log is `.mxcodr/tests/runtime.log`. `--on-studio-pro` runs against Studio Pro's run instead, and the
+  test data then stays in the person's database: only when the person asks for it.
 - The demo users' password: when `tests/.env` has no `DEMO_PASSWORD` (Studio Pro's New App gives the demo
   users random passwords), set one yourself as the `durable-tests` skill says (a random one in
-  `tests/.env`, set on the demo users with `./mxcodr-live exec`, then `./mxcodr-live app restart`). Never ask
-  the person for a password and never print one.
+  `tests/.env`, set on the demo users with `./mxcodr-live exec`, then `./mxcodr-live app restart`; the test app
+  takes them from the saved model at every run). Never ask
+  the person for a password and never print one. Never write a password into a script either: write
+  `Password: '{{env:DEMO_PASSWORD}}'` (or `AdminPassword: '{{env:ADMIN_PASSWORD}}'`) and `exec` fills it in from
+  `tests/.env`; it refuses a name `tests/.env` does not have.
 - The person sees your test runs in the pane's **Tests** tab (the kit's config writes the report it reads,
   `.mxcodr/tests/`): leave that folder alone. `./mxcodr-live tests status` prints what the tab shows, and
   `./mxcodr-live tests run [all | failed | browser | mdl | <file>[:line]]` (`all`, the default: every browser
@@ -156,9 +180,9 @@ before you start. The pane shows the list as a step bar above the chat.
   work on a test, run only that test (`./mxcodr-live tests run <file>:<line>` or `--grep`), never whole spec
   files; once `tests affected` is green, run no broader Playwright run unless the person asks. Never run
   Playwright itself (Studio Pro has no npm, so `npx` fails here): always through `./mxcodr-live tests`.
-  Both deploy a model saved since the last deploy first (one `app run`; when it fails nothing
-  runs), stop after 2 failures, and list each failed test with its error lines, screenshot and error context:
-  read those instead of running the test again to see the error. A page that only
+  Both run on a test app made from the model as Studio Pro saved it (above), stop after 2 failures, and list
+  each failed test with its error lines, screenshot and error context: read those instead of running the test
+  again to see the error. A page that only
   got new widgets runs the tests that name them plus one smoke test per spec file (`--thorough`: all). At the
   end of your work, propose the full suite to the person with the line `tests affected` prints (how many
   tests, about how long, when it last ran whole) and leave it to them. When this work changed something the
@@ -166,7 +190,7 @@ before you start. The pane shows the list as a step bar above the chat.
   after-startup microflow, a layout, the theme: `tests affected` lists these as whole-app changes), recommend
   the full suite strongly in your summary; still their call.
 - A film of a test, only when the person asks for one (the `film-tests` skill): `./mxcodr-live tests film
-  <file>[:line]` records it slowed down against Studio Pro's run, under the same one-run-at-a-time rule, into
+  <file>[:line]` records it slowed down on a test app as `tests run` does, under the same one-run-at-a-time rule, into
   `.mxcli/films/`. The person sees it record in the Tests tab, can record one there too, and watches it in a
   Studio Pro tab (**Watch film**). A film never changes a test's result.
 - Microflow tests: `./mxcodr-live test <file.test.mdl>...` runs `mxcli test --local` on a fresh copy of what

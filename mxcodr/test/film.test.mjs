@@ -3,6 +3,7 @@
 // hold at a test's end in a real Playwright run (without a video; skipped without the pinned Playwright). The
 // recording itself (a running app) is proven by the smoke run on a real app, not here. fixtures/film-list.json is the output of
 // `npx playwright test --list --reporter=json` on b2b-full so7 (2026-11-02), trimmed to three files.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

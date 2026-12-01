@@ -1,6 +1,7 @@
 // The installer's output (overlay/lib/ui.mjs) looks like v1's (install/ui.sh at tag v1-last): the expected
 // byte sequences below are lines of a v1 install captured under `script` on a terminal. Off a terminal, with
 // NO_COLOR or TERM=dumb: plain lines, no escape codes, no bar.
+import './temp-root.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

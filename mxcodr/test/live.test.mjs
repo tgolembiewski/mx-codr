@@ -1,6 +1,7 @@
 // Live mode (the Studio Pro extension, lib/live.mjs): the same texts with the live edits. File mode stays as it was.
 // Here the rule texts and the skills; the kit, the film and the Tests tab's wiring are in live-kit.test.mjs, skills switched
 // off in live-skillsoff.test.mjs, what they share in live-fixture.mjs.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -63,7 +64,7 @@ test('live writeRules: mxcodr.md (live edits) and mxcodr-live.md; file mode writ
   assert.equal(lr, readTemplate('live.md'));
   assert.equal(lr[0], '#');
   assert.ok(!lr.split('\n').some(l => l.trim() === '---'));
-  for (const must of ['./mxcodr-live marketplace install', 'publishers Mendix or Mendix Labs only', '`MyFirstModule` is the person', './mxcodr-live exec', './mxcodr-live app run', './mxcodr-live test', 'APP_URL', 'Never run `mxcli init`', 'Only the person commits', 'commit in Studio Pro: Version\nControl > Commit', 'Upload to Version Control Server', 'Run only read-only git', 'Every other git command is the person\'s']) assert.ok(lr.includes(must), must);
+  for (const must of ['./mxcodr-live marketplace install', 'publishers Mendix or Mendix Labs, plus those the person added under Rules > Allowed Marketplace\n  publishers', '`MyFirstModule` is the person', './mxcodr-live exec', './mxcodr-live app run', './mxcodr-live test', 'APP_URL', 'Never run `mxcli init`', 'Only the person commits', 'commit in Studio Pro: Version\nControl > Commit', 'Upload to Version Control Server', 'Run only read-only git', 'Every other git command is the person\'s']) assert.ok(lr.includes(must), must);
   assert.doesNotMatch(lr, /Close App and open the app again/, 'live.26: the reopen was only for our own git init');
   // live.36: the look is the person's (the Look tab); theme classes and variables, never hard-coded colours
   assert.match(lr, /## The app's look[\s\S]*\.\/mxcodr-live look[\s\S]*never hard-coded colours/);
@@ -100,6 +101,11 @@ test('live durable-tests: the demo users\' password is set by the agent, never a
   assert.match(t, /create or modify demo user/);
   assert.match(t, /Never ask the person for a password, never print it/);
   assert.match(t, /\.\/mxcodr-live app restart` \(demo\n  users are written when the app starts\)/);
+  // live.152: the script names the password, never holds it
+  assert.match(t, /Password: '\{\{env:DEMO_PASSWORD\}\}'/);
+  assert.doesNotMatch(t, /Password: '<it>'/);
+  const rule = fs.readFileSync(new URL('../overlay/templates/live.md', import.meta.url), 'utf8');
+  assert.match(rule, /Never write a password into a script either: write\n  `Password: '\{\{env:DEMO_PASSWORD\}\}'`/);
 });
 
 test('live rule file overrides CLAUDE.md on mx: problems and mxcheck, never a hand-built mxbuild path', () => {
@@ -125,6 +131,41 @@ test('live rule file overrides CLAUDE.md step 3: no FINDINGS.md, the finding goe
   assert.ok(lr.lastIndexOf('- This replaces what `CLAUDE.md` says about `mx`', at) > 0 && at < lr.indexOf('- Marketplace modules'), 'beside the other CLAUDE.md override');
   // the brain rule it points at names exactly three triggers
   assert.match(readTemplate('brain.md'), /Capture on three\ntriggers only/);
+});
+
+// bundle 2026.11.23.2 (extension live.118): exec moves overlapping entities apart itself (mxcli layout --only-overlapping
+// on the modules a statement drew in); the agent never runs mxcli layout, whose full rearrange replaces hand-placed positions
+test('live rule file: exec moves overlapping entities apart; never mxcli layout by hand; right after the verdict bullet; file mode says nothing', () => {
+  const d = tmp();
+  writeRules(d, ['claude'], { live: true });
+  const lr = fs.readFileSync(path.join(d, LIVE_RULE_FILE), 'utf8');
+  const at = lr.indexOf('- `exec` moves apart entities');
+  assert.ok(at > 0, 'the bullet is there');
+  const b = lr.slice(at, lr.indexOf('\n- ', at + 3));
+  assert.match(b, /`moved \.\.\. so they no\n  longer overlap` line\)/);
+  // bundle 2026.11.27.2 (mxcli 0.34): mxcli's generate-domain-model skill, exec's reminder and lint MPR020 all name
+  // `mxcli layout`; the bullet says the rule holds against them and what to do instead
+  assert.match(b, /Never run `mxcli layout` yourself, also when a skill or MPR020 names it: it rearranges\n  entities placed by hand\./);
+  // bundle 2026.11.27.3 (extension live.132, owner decision 2026-11-27): the one exception, a module the agent created
+  // that nobody arranged, through ./mxcodr-live layout (which checks both and refuses otherwise); else a @position
+  assert.match(b, /A module you created yourself that nobody arranged: `\.\/mxcodr-live layout --module M`\n  lays it out \(it refuses otherwise\)\. Else give each entity you create a `@position\(x, y\)`\./);
+  assert.doesNotMatch(b, /`mxcli layout --module/, 'never mxcli layout with a module: only the extension\'s command');
+  assert.ok(b.split('\n').length <= 4, `short: ${b.split('\n').length} lines`);
+  assert.ok(at > lr.indexOf('- `exec` prints one line per statement') && at < lr.indexOf('- `conflict` means'), 'right after the verdict bullet');
+  assert.doesNotMatch(readTemplate('mxcodr.md'), /mxcli layout|no longer overlap/, 'file mode has no exec wrapper: nothing is automatic there');
+});
+
+test('bundle 2026.11.28.2 (extension live.142) live rule file: a mendix-studio-pro block is Studio Pro\'s own Terminal agent\'s; the model only with ./mxcodr-live, never its MCP tools; right after the exec bullet; file mode says nothing', () => {
+  const d = tmp();
+  writeRules(d, ['claude'], { live: true });
+  const lr = fs.readFileSync(path.join(d, LIVE_RULE_FILE), 'utf8');
+  const at = lr.indexOf('- A `mendix-studio-pro` block in CLAUDE.md or AGENTS.md');
+  assert.ok(at > 0, 'the bullet is there');
+  const b = lr.slice(at, lr.indexOf('\n- ', at + 3));
+  assert.match(b, /is for Studio Pro's own Terminal agent, not for you:\n  change the model only with `\.\/mxcodr-live`, never through the `mendix-studio-pro` MCP tools\./);
+  assert.ok(b.split('\n').length <= 2, `short: ${b.split('\n').length} lines`);
+  assert.ok(at > lr.indexOf('- Write each model change as an MDL script file') && at < lr.indexOf('- Create or change files'), 'right after the exec bullet');
+  assert.doesNotMatch(readTemplate('mxcodr.md'), /mendix-studio-pro/, 'file mode: no Studio Pro open, nothing to say');
 });
 
 test('live.74 live rule file: what a turn changed comes from ./mxcodr-live changes, never git; Studio Pro\'s regenerated files are named', () => {
@@ -171,7 +212,12 @@ test('live mxcodr-live.md: the full suite is a proposal with count, estimate and
   assert.match(lr, /run `\.\/mxcodr-live tests affected` instead/);
   assert.match(lr, /Its last line, `affected: N run, N passed, 0 failed \(M not selected\)`, is the\n  result to report; `tests status` shows the latest result of every test across runs, not this run/);
   assert.match(lr, /While you\n  work on a test, run only that test \(`\.\/mxcodr-live tests run <file>:<line>` or `--grep`\), never whole spec\n  files; once `tests affected` is green, run no broader Playwright run unless the person asks\. Never run\n  Playwright itself \(Studio Pro has no npm, so `npx` fails here\): always through `\.\/mxcodr-live tests`\./);
-  assert.match(lr, /deploy a model saved since the last deploy first \(one `app run`; when it fails nothing\n  runs\), stop after 2 failures, and list each failed test with its error lines, screenshot and error context:\n  read those instead of running the test again to see the error/);
+  // live.111: no deploy of Studio Pro's run first: the suite runs on a test app of its own
+  assert.match(lr, /Both run on a test app made from the model as Studio Pro saved it \(above\), stop after 2 failures, and list\n  each failed test with its error lines, screenshot and error context: read those instead of running the test\n  again to see the error/);
+  assert.match(lr, /\*\*The suite runs on a test app of its own\.\*\*/);
+  assert.match(lr, /empty database plus the app's after-startup data\*\*, new\n  for every run and deleted after it: the person's database never gets test data/);
+  assert.match(lr, /`hint: the test database starts empty: create the data this\n  test needs at its start`/);
+  assert.match(lr, /`--on-studio-pro` runs against Studio Pro's run instead, and the\n  test data then stays in the person's database: only when the person asks for it/);
   assert.match(lr, /plus one smoke test per spec file \(`--thorough`: all\)/);
   assert.match(lr, /only when its own code \(or the file's shared code, or a helper it imports\) changed since\n  it last ran, committed or not/);
   assert.match(lr, /propose the full suite to the person with the line `tests affected` prints \(how many\n  tests, about how long, when it last ran whole\)/);

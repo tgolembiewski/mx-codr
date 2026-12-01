@@ -8,6 +8,7 @@
 // 1.64.1, the kit's config and mx.ts) on two specs written for it: a skipped [R1], a describe tagged [R2] around a
 // loop of template-string titles, [R3][R4] in a test two describes deep, an unknown [R8], and an untagged test.
 // The run made no ./mxcli call (no teardown, no sessionCheck fixture) and needed no running app.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

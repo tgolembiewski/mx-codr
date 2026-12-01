@@ -5,7 +5,7 @@
 // .claude/settings.local.json that refuse a model write or a test file until its project skill was read), and: the pinned mxcli, MxBuild and the runtime cached,
 // the database chosen, mxcli's own skills refreshed, one always-on rule file per agent (asked on a terminal,
 // --agent adds one to the last install's, --remove-agent takes one out), our skills beside
-// mxcli's, a starter test kit in tests/ (absent files, and files unedited since an earlier install), tests/film.mjs (always), the app's look when one is chosen (theme/ only),
+// mxcli's, a starter test kit in tests/ (absent files, and files unedited since an earlier install), tests/film.mjs (always), our lint rules in .claude/lint-rules/mxcodr_*.star (always), the app's look when one is chosen (theme/ only),
 // .mxcodr/theme.mjs to change it later, and .mxcodr/installed.json (+ .mxcodr/bin/mxcli when it had to download mxcli).
 // With coverage on (asked on a terminal, or --coverage) the agent is held to a test per numbered requirement:
 // lib/coverage.mjs says what changes; off installs exactly what it did before. Run it again to
@@ -36,6 +36,7 @@ import { copySkills } from './install/skills-copy.mjs';
 import { installSkillGate } from './install/skill-gate-install.mjs';
 import { copyTestKit } from './install/test-kit.mjs';
 import { copyFilm } from './install/film-copy.mjs';
+import { copyLintRules } from './install/lint-rules-copy.mjs';
 import { PLAN_DIR, copyCoverage, coverageOff } from './install/coverage-copy.mjs';
 import { initBrain } from './install/brain.mjs';
 import { upgradeCleanup } from './install/upgrade.mjs';
@@ -51,6 +52,7 @@ export { copySkills } from './install/skills-copy.mjs';
 export { SKILL_GATE, installSkillGate } from './install/skill-gate-install.mjs';
 export { TEST_KIT, PLAYWRIGHT, lfText, kitHash, kitShipped, copyTestKit } from './install/test-kit.mjs';
 export { FILM, copyFilm } from './install/film-copy.mjs';
+export { LINT_RULES_DIR, OUR_LINT_RULE, copyLintRules } from './install/lint-rules-copy.mjs';
 export { COVERAGE, PLAN_DIR, copyCoverage, coverageOff } from './install/coverage-copy.mjs';
 export { initBrain } from './install/brain.mjs';
 export { stripOurs, upgradeCleanup } from './install/upgrade.mjs';
@@ -63,7 +65,7 @@ async function main() {
   const { agents } = picked;
 
   // the bar's steps, counted up front (v1: a plan one short pushed the bar past 100%)
-  ui.plan(15 + (newApp ? 1 : 0) + (cov.on ? 1 : 0) + (opt('--request') ? 1 : 0) + (argv.includes('--boot') ? 1 : 0));
+  ui.plan(16 + (newApp ? 1 : 0) + (cov.on ? 1 : 0) + (opt('--request') ? 1 : 0) + (argv.includes('--boot') ? 1 : 0));
   const warnings = [];
   const warn = s => { ui.note(s); warnings.push(s); };
   const lastLine = r => `${r.stderr || ''}\n${r.stdout || ''}`.trim().split('\n').filter(Boolean).pop() || `exit ${r.status}`;
@@ -82,7 +84,7 @@ function start(argv) {
   const app = argv[0] && !argv[0].startsWith('--') ? path.resolve(argv.shift()) : die('usage: node install.mjs <app folder> [--db hsqldb|postgres] [--agent claude] [--remove-agent <name>] [--coverage | --no-coverage] [--theme <name>] [--yes] [--boot] [--request <file>] [--no-app]');
   const opt = k => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : undefined; };
   const env = { ...process.env, MXCLI_QUIET: '1' };
-  const run = (cmd, args, o = {}) => spawnSync(cmd, args, { encoding: 'utf8', cwd: app, env, timeout: o.timeout || 600000, stdio: 'pipe' });
+  const run = (cmd, args, o = {}) => spawnSync(cmd, args, { encoding: 'utf8', cwd: app, env, timeout: o.timeout || 600000, stdio: 'pipe', windowsHide: true });
   // the slow tools run without blocking, so the bar keeps its elapsed time moving and shows their phases
   const live = (cmd, args, o = {}) => { const stop = ui.live(); return runLive(cmd, args, { cwd: o.cwd || app, env, timeout: o.timeout || 600000, onLine: ui.toolLine }).finally(stop); };
   if (Number(process.versions.node.split('.')[0]) < 20) die(`Node ${process.versions.node}; the installer needs Node 20 or later`);
@@ -214,6 +216,9 @@ function installFiles({ app, agents, cov, prev, mpr, run, mxcli, warn }) {
   for (const line of kit.lines) if (!line.startsWith('test kit -> ') && !(!changed.length && line.startsWith('test kit: kept '))) ui.note(line);
   ui.begin('installing the film recorder');
   ui.done('film recorder', `1 ${ui.i.arrow} ${copyFilm(app)} (written on every install; the film-tests skill says how to use it)`);
+  ui.begin('installing the lint rules');
+  const lint = copyLintRules(app);
+  ui.done('lint rules', `${lint.length} ${ui.i.arrow} ${lint.join(', ')} (beside mxcli's, run by mxcli lint and report)`);
   // the project brain on every install (owner contract 2026-11-14): the agent captures requirements, open questions
   // and findings into it with or without coverage; docs/brain/ is the app's and is never overwritten or removed
   ui.begin('creating the project brain');

@@ -1,5 +1,6 @@
 // The skill gate (lib/skill-gate.mjs, bundle 2026.11.18.2): which project skills a model write or a test file needs,
 // what counts as having read one, the deny before and the pass after, failing open, and the installer's wiring.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -46,6 +47,12 @@ test('the mapping: each kind of MDL asks for its skills; comments, quoted string
     ['CREATE PERSISTENT ENTITY Fleet.Photo EXTENDS System.Image (Caption: String(100));', ['module-structure', 'naming-and-captions', 'files-and-images']],
     ['ALTER PAGE Fleet.Car_Edit { INSERT AFTER txtName { fileuploader Car_Edit_DocumentUploader (Label: \'Files\') } }', ['naming-and-captions', 'spacing-and-layout', 'files-and-images']],
     ['CREATE JAVA ACTION Fleet.JA_Hash (Text: String) RETURNS String AS $$ return text; $$;', ['module-structure', 'naming-and-captions', 'java-action-docs']],
+    // native-mobile (2026.11.25.1): a NativePhone_ layout, the NativePhone profile, a native… widget
+    ['create or modify page Tasks.Task_Overview (Title: \'Tasks\', Layout: Atlas_Core.NativePhone_Default) { dynamictext TaskOverview_TitleText (Content: \'x\') };', ['module-structure', 'naming-and-captions', 'spacing-and-layout', 'native-mobile']],
+    ['create or modify navigation NativePhone home page Tasks.Task_Overview { menu item \'Tasks\' ( OnClick: show page Tasks.Task_Overview, Icon: glyph 57430 ) };', ['naming-and-captions', 'spacing-and-layout', 'native-mobile']],
+    ['alter page Tasks.Task_Edit { insert after TaskEdit_TitleInput { nativeswitch TaskEdit_DoneSwitch (booleanAttribute: IsDone) } }', ['naming-and-captions', 'spacing-and-layout', 'native-mobile']],
+    // a web page, its gallery and image, and the word "native" in a caption: not native
+    ['create or modify page Tasks.Task_Web (Title: \'Native tasks\', Layout: Atlas_Core.Atlas_Default) { gallery TaskWeb_TasksGallery (DataSource: database from Tasks.Task) { template { dynamictext TaskWeb_NativeText (Content: \'nativephone\') } } };', ['module-structure', 'naming-and-captions', 'spacing-and-layout']],
   ];
   for (const [mdl, want] of cases) assert.deepEqual(skillsForMdl(mdl), want, mdl);
   // read-only MDL, and words that only look like statements, ask for nothing
@@ -209,7 +216,7 @@ test('installSkillGate: the script in .mxcodr/, two hooks in settings.local.json
   assert.equal(fs.readFileSync(path.join(d, SKILL_GATE), 'utf8'), fs.readFileSync(GATE, 'utf8'));
   const s = JSON.parse(fs.readFileSync(path.join(d, '.claude/settings.local.json'), 'utf8'));
   assert.deepEqual(s.permissions, { allow: ['Bash(npm test)'] });
-  assert.deepEqual(s.hooks.PreToolUse, [mine, { matcher: PRE_MATCHER, hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/.mxcodr/skill-gate.mjs" pre', timeout: 15 }] }], 'once, after the person\'s');
+  assert.deepEqual(s.hooks.PreToolUse, [mine, { matcher: PRE_MATCHER, hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/.mxcodr/skill-gate.mjs" pre', timeout: 15, onFailure: 'block' }] }], 'once, after the person\'s');
   assert.deepEqual(s.hooks.PostToolUse, [{ matcher: POST_MATCHER, hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/.mxcodr/skill-gate.mjs" post', timeout: 15 }] }]);
   assert.deepEqual(s.hooks.SessionStart, [{ matcher: 'compact', hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/.mxcodr/skill-gate.mjs" reset', timeout: 15 }] }], 'bundle 2026.11.20: the reset after a compaction, once');
   assert.ok(fileModeCommand('pre').includes(MARK));

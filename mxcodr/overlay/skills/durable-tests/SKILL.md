@@ -186,6 +186,10 @@ just before (a count before and after, a row it made), never a fixed number of r
 
 **The suite passes on a clean seed.** Drop the database, boot, and every test is still green. A test
 that needs a state (a cancelled order, an overdue invoice) creates it through the app at its start.
+Under mx-codr this is how every run starts: `./mxcodr-live tests` boots a test app whose database is empty
+plus the after-startup data, and deletes it after the run. A test that needs a product or a category makes
+it first (through the UI, or a setup step in `beforeAll`); a failure on an empty list, drop-down or an OQL
+count of 0 comes with the hint `the test database starts empty: create the data this test needs at its start`.
 What the app itself needs lives in its after-startup microflow, idempotent, never in a one-off
 `exec`, a hand-run SQL insert or a test.
 
@@ -220,4 +224,7 @@ await expect(page.getByText('Internal note')).toHaveCount(0);
 
 Optional, never mandatory. Use them only for logic no screen reaches (a calculation called by a
 scheduled event, an import). mxcli's `test-microflows` has the format. A behaviour a user sees is
-tested in the browser.
+tested in the browser. A native page is the exception: no browser opens it, so a requirement only the
+phone shows is tested on the server side (data, access, the microflows behind it), and the summary says
+the native screens were not browser-tested; the `native-mobile` skill says how. Web pages of the same app
+keep their browser tests.

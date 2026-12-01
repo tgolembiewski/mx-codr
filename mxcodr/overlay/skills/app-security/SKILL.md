@@ -118,6 +118,10 @@ role may do anywhere, not for what one page offers.
 - **The guest role creates and writes no persistent entity.** When visitors who are not signed in
   give input (a contact form, a sign-up), take it in a non-persistent entity and let a microflow check
   and store it. Whatever the guest role can read is public; constrain it (mxcli lint SEC004, SEC007).
+- **A native app is the one place guest access is required.** Mendix refuses a native navigation
+  profile without anonymous users (CE6078), so with a NativePhone profile turn guest access on. The guest
+  role still gets nothing beyond signing in: the phone's sign-in page, its non-persistent form and the
+  nanoflows behind it (the `native-mobile` skill).
 
 ## Secrets, addresses and queries
 

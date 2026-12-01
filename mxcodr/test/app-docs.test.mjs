@@ -1,6 +1,7 @@
 // The app documentation skill (owner-approved 2026-11-15): installed always, for every agent; one sentence in the
 // always-on rule text (the end-of-turn update once docs/app-docs.html exists), gone when the skill is switched off;
 // the fingerprint the agent writes and the mx-codr panel recomputes ignores layout-only changes. No mxcli: a fake runner.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -34,9 +35,9 @@ test('app-docs is installed always, with its template and fingerprint, into ever
   }
 });
 
-test('the rule sentence: in every shape of the rule text (file, coverage, live, every agent), still 38 lines; gone when app-docs is off', () => {
+test('the rule sentence: in every shape of the rule text (file, coverage, live, every agent), still 39 lines; gone when app-docs is off', () => {
   const rule = readTemplate('mxcodr.md');
-  assert.equal(rule.split('\n').length - 1, 38);
+  assert.equal(rule.split('\n').length - 1, 39);
   assert.ok(rule.trimEnd().endsWith(DOCS_SENTENCE.trim()), 'the last line of templates/mxcodr.md');
   for (const dir of new Set(Object.values(SKILLS_DIR)))
     for (const opts of [{}, { coverage: true }, { live: true }, { live: true, skillsOff: ['film-tests'] }]) {
@@ -45,7 +46,7 @@ test('the rule sentence: in every shape of the rule text (file, coverage, live, 
       assert.deepEqual(checkRule(t), []);
       const off = ruleText(dir, undefined, { ...opts, skillsOff: [...(opts.skillsOff ?? []), 'app-docs'] });
       assert.ok(!off.includes('app-docs'), `${dir} ${JSON.stringify(opts)}: switched off, the rule no longer names it`);
-      assert.match(off, /Marketplace widgets only from publisher Mendix or Mendix Labs\.\n/);
+      assert.match(off, /Marketplace widgets and modules only from publisher Mendix or Mendix Labs, or one the person allowed in the mx-codr pane \(Rules > Allowed Marketplace publishers\); never allow one yourself, ask the person\.\n/);
     }
   assert.ok(mdcText().includes(DOCS_SENTENCE));
   const d = tmp();

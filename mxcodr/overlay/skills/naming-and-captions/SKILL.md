@@ -1,6 +1,6 @@
 ---
 name: naming-and-captions
-description: "Business-readable names and captions: a variable says what it holds, never its type; every activity and decision carries a caption in business words, a decision's as a question; a loop's text in its annotation; every widget named `<Page>_<What><Type>`, unique in the app. Use when writing or changing any microflow, nanoflow, rule or page."
+description: "Business-readable names and captions: a variable says what it holds, never its type; every activity and decision carries a caption in business words, a decision's as the question its expression answers (true = yes); a loop's text in its annotation; every widget named `<Page>_<What><Type>`, unique in the app. Use when writing or changing any microflow, nanoflow, rule or page."
 ---
 
 # Naming and captions
@@ -15,7 +15,7 @@ log, list operation, validation feedback, `declare` and `set` gets an `@caption`
 together with the statement**: a short verb phrase saying what the step does for the business (`Record the
 approval`), never Mendix's default (`Change Order`, *"Call microflow SUB_User_DisplayName"*). A call that
 stores its result and a create (`$Line = create ...`) count too. Every decision's `@caption` is the question
-it answers (`Waiting for approval?`, below). Activities are the ones that get forgotten:
+it answers (`Approval already decided?`, below). Activities are the ones that get forgotten:
 
 - `'Load the current board'` not `'Retrieve Game'`; `'Open the decoding board'` not `'Show page Game_Board'`
 - `'Score the seated line'` not `'Call microflow SUB_Game_Score'`; `'Mark hidden peg 1 as taken'` not `'Change variable'`
@@ -25,7 +25,7 @@ value"* over a `set`) or a placeholder: say why the step runs (*"Record who clos
 honest caption equals the default, find the business operation.
 
 ```mdl
-  @caption 'Waiting for approval?'
+  @caption 'Approval already decided?'
   if $Order/ApprovalStatus != Sales.ApprovalStatus.Pending then
     return false;
   end if;
@@ -149,6 +149,27 @@ end if;
 mxcli lints it as **CONV012**, "all decision points must have captions". Before finishing, `./mxcli lint`
 must show no CONV012; every `if` you wrote has a caption.
 
+### The caption asks what the expression tests
+
+**A decision's caption asks exactly the question its expression answers, so true means "yes" to the
+caption.** The true branch is the one a reader follows for "yes"; a caption with the opposite polarity
+sends them down the wrong branch.
+
+| Expression | Caption |
+|---|---|
+| `$Customer = empty`, `not($Customer != empty)` | `'No customer?'`, `'Customer missing?'` -- never `'Customer exists?'` |
+| `$Customer != empty`, `not($Customer = empty)` | `'Customer found?'`, `'Has a customer?'` -- never `'Customer missing?'` |
+| `$Invoice/IsPaid = false`, `not($Invoice/IsPaid)` | `'Invoice still unpaid?'` -- never `'Invoice paid?'` |
+| `$Order/Total > 1000 and $Order/IsRush` | the whole condition: `'Large rush order?'` |
+
+When you flip an expression (`=` to `!=`, add or drop a `not`), reword its caption in the same edit,
+and the other way round; changing one without the other inverts what the canvas says.
+
+mx-codr installs the lint rule **MXC001** (`.claude/lint-rules/mxcodr_decision_caption_polarity.star`):
+it warns when a comparison with `empty` and its caption disagree, e.g. `'Role Guest exists?'` over
+`$UserRole_Guest = empty`. Fix it by changing only the caption (`'No role Guest?'`); swap the expression
+and the branches only when the person asks, and never in a flow someone drew in Studio Pro.
+
 ### The exception: `loop` and `while`
 
 A Mendix loop has no caption property, so `@caption` on a `loop` or `while` is dropped (`mxcli check` warns)
@@ -236,6 +257,7 @@ nothing; prefer nothing.
 - [ ] No variable named `$Int1`, `$tmp`, or only its own type (`$Invoice_List`); no loop does what one retrieve could
 - [ ] Every widget named `<Page>_<What><Type>` (`OrderDetail_GenerateInvoiceButton`)
 - [ ] Every `if` caption is a question — not the expression Mendix fills in by default
+- [ ] Every `if` caption asks what its expression tests (true = yes); `./mxcli lint` shows no MXC001
 - [ ] Every activity (every statement but `return`, `raise error`, structure and loops) has a business-operation `@caption` — none read as Retrieve/Change/Commit/Call/Show page + type
 - [ ] Loops labelled with `@annotation`, never `@caption`
 - [ ] `./mxcli check script.mdl` warns about no dropped loop caption

@@ -2,6 +2,7 @@
 // and edited snippets in it; the module's update deleted them). The texts say so (the rule file, live.md, module-structure,
 // reuse-and-snippets) and module-structure's marketplace-check.mjs warns about what is there anyway. No mxcli, no
 // network: the diffs are mxcli 0.32's `marketplace diff --json` output as measured on a scratch app (mxcli new 11.12.1).
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -157,9 +158,9 @@ test('the script is installed with module-structure for every agent, file and li
   }
 });
 
-test('the texts: the rule (every shape, still 38 lines), live.md, module-structure and its reference, reuse-and-snippets', () => {
+test('the texts: the rule (every shape, still 39 lines), live.md, module-structure and its reference, reuse-and-snippets', () => {
   const SENTENCE = 'Never add a document to a Marketplace module (`list modules`: Source `Marketplace v...`) or change one in it';
-  assert.equal(readTemplate('mxcodr.md').split('\n').length - 1, 38);
+  assert.equal(readTemplate('mxcodr.md').split('\n').length - 1, 39);
   for (const dir of new Set(Object.values(SKILLS_DIR)))
     for (const opts of [{}, { coverage: true }, { live: true }, { live: true, skillsOff: ['module-structure'] }]) {
       const t = ruleText(dir, undefined, opts);

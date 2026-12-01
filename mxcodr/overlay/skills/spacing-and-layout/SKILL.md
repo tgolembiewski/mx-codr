@@ -36,6 +36,10 @@ Block widgets carry the theme's spacing; margins on them make it worse: inputs i
 
 ## Structure: one layout grid, one layout
 
+The layout grid, the one layout, the menu and the icon-collection icons in this skill are for web pages. A native
+page (an `Atlas_Core.NativePhone_` layout) follows the `native-mobile` skill: not the web grid shape, no web layout,
+a bottom bar instead of a menu, glyph icons.
+
 **When you place widgets on a page, put them all inside one `layoutgrid`,** the top row and heading too. The grid
 makes the screen responsive (column widths put two things side by side on a desktop and stack them on
 a phone), and it is the page's side margin: the Atlas_Core layouts add none, so a widget placed
@@ -272,7 +276,8 @@ app, so a seed that returns false once its rows exist fails every restart after 
 ## Phone and offline
 
 When the app has a phone, tablet or offline profile, read mxcli's `manage-navigation` (profiles, sync,
-progressive web app); phone pages list items as list-view cards, not a grid, under a one-row top bar.
+progressive web app); web phone pages list items as list-view cards, not a grid, under a one-row top bar.
+A native app (the NativePhone profile) follows the `native-mobile` skill.
 
 ## Fixing an existing page
 
