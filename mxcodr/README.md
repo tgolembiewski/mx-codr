@@ -1,6 +1,6 @@
 # mx-codr harness (v2, skills only)
 
-Bundle **2026.11.29.2** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34.0** (`PIN`). The design is
+Bundle **2026.12.01.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34.0** (`PIN`). The design is
 `docs/plans/open/plan-harness-v2-skills-only.md` (owner decision 2026-10-31: the gate goes).
 
 - Live mode (2026-11-05, same bundle 2026.11.05.2, nothing changes for file mode): the Studio Pro extension
@@ -10,6 +10,12 @@ Bundle **2026.11.29.2** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34
   (the release digests of the pinned mxcli, which the extension's setup checks its download against). A file-mode install
   writes byte for byte what it did: 321 files over 12 agent and coverage combinations (rule files, skills, test kit, film recorder, coverage check; re-measured for stage 4, and again for stage 4c's films) compared with the committed
   bundle, 0 differ. See *Live mode* below.
+- 2026.12.01.1 (2026-12-01, extension live.157): **Marketplace widgets in live mode**. `./mxcodr-live marketplace
+  install` refused a widget ("live mode installs modules only"), so an agent had the person drag one in. It now takes a
+  new Marketplace widget through the mx-codr host (the host fetches and checks the package, writes it into `widgets/`,
+  then Studio Pro's Synchronize App Directory). `templates/live.md`: one bullet after the Marketplace one says so and
+  that the agent places it itself (`./mxcli widget extract --mpk widgets/<file>`, the `custom-widgets` skill), never the
+  person. File mode is unchanged. Not measured: the install in Studio Pro (see the extension's README, live.157).
 - 2026.11.29.2 (2026-11-29, extension live.153): **the skill gate refuses when it fails**. Claude Code 2.1.329 changed
   Code Mode so a PreToolUse hook that errors no longer refuses the tool call; a hook that must refuse needs
   `"onFailure": "block"` (Claude Code 2.1.295+). The gate's PreToolUse entry (`lib/skill-gate/hooks.mjs`) now has it, so

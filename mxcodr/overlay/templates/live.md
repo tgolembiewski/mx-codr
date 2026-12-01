@@ -83,6 +83,9 @@ You work in the mx-codr pane inside Studio Pro (`MXCODR_TERMINAL=1`), or a `*.mp
   then. Never add a document to an installed Marketplace module or change one in it: an update deletes the one and
   undoes the other (the one exception: texts written by `./mxcodr-live translate`). The
   `download-marketplace-content` skill's install and update steps write the `.mpr`: not here.
+- A Marketplace widget (same publishers) goes in with the same `./mxcodr-live marketplace install <id|name>`: new
+  widgets only. Then place it yourself: `./mxcli widget extract --mpk widgets/<file>` (the file it prints) and the
+  `custom-widgets` skill; never ask the person to drag it from the toolbox.
 - `MyFirstModule` is the person's: never drop or rename it without asking them first (the
   `module-structure` skill says how to tell the untouched starter from their own work). A module rename is
   theirs, in Studio Pro (right-click > Rename); never `rename module` through `./mxcodr-live exec`.
