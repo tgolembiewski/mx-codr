@@ -1,5 +1,5 @@
 // The mx-codr installer (harness v2, skills only). install.sh runs it from the bundle:
-//   node overlay/install.mjs <app folder> [--db hsqldb|postgres] [--agent claude,cursor,codex,opencode,pi] [--remove-agent <name>] [--coverage | --no-coverage] [--theme <name>] [--yes] [--boot] [--request <file>] [--no-app]
+//   node overlay/install.mjs <app folder> [--db hsqldb|postgres] [--agent claude,cursor,codex,opencode,pi] [--remove-agent <name>] [--coverage | --no-coverage] [--own-model | --no-own-model] [--theme <name>] [--yes] [--boot] [--request <file>] [--no-app]
 // A folder with no .mpr first gets a new Mendix app (mxcli new; MX_VERSION, APP_NAME), unless --no-app.
 // It installs one thing that runs while the agent builds, Claude Code's skill gate (lib/skill-gate.mjs: hooks in
 // .claude/settings.local.json that refuse a model write or a test file until its project skill was read), and: the pinned mxcli, MxBuild and the runtime cached,
@@ -63,6 +63,8 @@ async function main() {
   const { app, opt, run, live, mprsHere, newApp, foot, prev } = start(argv);
   const { db, picked, cov, choice } = await takeChoices({ argv, opt, app, prev });
   const { agents } = picked;
+  // the "Own model" switch (lib/ownmodel.mjs): --own-model / --no-own-model, else the last install's choice, else off
+  const ownModel = argv.includes('--own-model') ? true : argv.includes('--no-own-model') ? false : prev.ownModel === true;
 
   // the bar's steps, counted up front (v1: a plan one short pushed the bar past 100%)
   ui.plan(16 + (newApp ? 1 : 0) + (cov.on ? 1 : 0) + (opt('--request') ? 1 : 0) + (argv.includes('--boot') ? 1 : 0));
@@ -72,16 +74,16 @@ async function main() {
   const { found, mxcli, mpr, dbName } = await mxcliAndApp({ app, prev, foot, live, newApp, mprsHere });
   const themeResult = showChoices({ app, mpr, db, dbName, agents, picked, choice, run, mxcli, warn });
   await cacheMendix({ live, mxcli, mpr, db, dbName, warn, lastLine });
-  const { ruleTargets, skills, skillDirs, kit, brain } = installFiles({ app, agents, cov, prev, mpr, run, mxcli, warn });
+  const { ruleTargets, skills, skillDirs, kit, brain } = installFiles({ app, agents, cov, prev, mpr, run, mxcli, warn, ownModel });
   await refreshMxcliSkills({ live, mxcli, warn, lastLine });
-  const { request } = await recordInstall({ app, opt, foot, mxcli, db, dbName, agents, skills, cov, kit, themeResult, prev });
+  const { request } = await recordInstall({ app, opt, foot, mxcli, db, dbName, agents, skills, cov, kit, themeResult, prev, ownModel });
   await smokeBoot({ argv, db, dbName, live, run, mxcli, mpr, lastLine });
   summary({ app, mpr, newApp, mxcli, downloaded: !found, ruleTargets, skillDirs, kit, theme: themeResult.theme, db, dbName, request, warnings, agents, picked, coverage: cov.on, brain });
 }
 
 // The folder, the tools runner and the last install's record: what every later phase reads.
 function start(argv) {
-  const app = argv[0] && !argv[0].startsWith('--') ? path.resolve(argv.shift()) : die('usage: node install.mjs <app folder> [--db hsqldb|postgres] [--agent claude] [--remove-agent <name>] [--coverage | --no-coverage] [--theme <name>] [--yes] [--boot] [--request <file>] [--no-app]');
+  const app = argv[0] && !argv[0].startsWith('--') ? path.resolve(argv.shift()) : die('usage: node install.mjs <app folder> [--db hsqldb|postgres] [--agent claude] [--remove-agent <name>] [--coverage | --no-coverage] [--own-model | --no-own-model] [--theme <name>] [--yes] [--boot] [--request <file>] [--no-app]');
   const opt = k => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : undefined; };
   const env = { ...process.env, MXCLI_QUIET: '1' };
   const run = (cmd, args, o = {}) => spawnSync(cmd, args, { encoding: 'utf8', cwd: app, env, timeout: o.timeout || 600000, stdio: 'pipe', windowsHide: true });
@@ -190,14 +192,14 @@ async function cacheMendix({ live, mxcli, mpr, db, dbName, warn, lastLine }) {
   ui.done('runtime', `cached (${db})`);
 }
 
-function installFiles({ app, agents, cov, prev, mpr, run, mxcli, warn }) {
+function installFiles({ app, agents, cov, prev, mpr, run, mxcli, warn, ownModel = false }) {
   // 4-6. the earlier bundles' files out, then our rule file and skills in
   for (const line of upgradeCleanup(app)) ui.note(`removed ${line}`);
   ui.begin('installing the session rule');
-  let ruleLines; try { ruleLines = writeRules(app, agents, { coverage: cov.on }); } catch (e) { die(`the rule file failed its format check: ${e.message}`); }
+  let ruleLines; try { ruleLines = writeRules(app, agents, { coverage: cov.on, ownModel }); } catch (e) { die(`the rule file failed its format check: ${e.message}`); }
   const ruleTargets = [];
   for (const line of ruleLines) { const m = /^rule (?:file|text) -> (\S+)/.exec(line); if (m) ruleTargets.push(m[1]); }
-  ui.done('session rule', `${ruleTargets.length} ${ui.i.arrow} ${ruleTargets.join(', ') || 'none'}`);
+  ui.done('session rule', `${ruleTargets.length} ${ui.i.arrow} ${ruleTargets.join(', ') || 'none'}${ownModel ? ' (own model: no syntax look-up before writing)' : ''}`);
   for (const line of ruleLines) if (!/^rule (?:file|text) -> /.test(line)) ui.note(/\s/.test(line) ? line : `removed ${line} (no agent that reads it was chosen)`);
   ui.begin('installing skills');
   const skills = skillsFor({ coverage: cov.on });
@@ -246,9 +248,9 @@ async function refreshMxcliSkills({ live, mxcli, warn, lastLine }) {
   else { ui.done('mxcli skills', 'not refreshed'); warn(`mxcli init --sync-skills failed: ${lastLine(sync)}`); }
 }
 
-async function recordInstall({ app, opt, foot, mxcli, db, dbName, agents, skills, cov, kit, themeResult, prev }) {
+async function recordInstall({ app, opt, foot, mxcli, db, dbName, agents, skills, cov, kit, themeResult, prev, ownModel = false }) {
   // installed.json: what a later person-run report or gate would read, nothing else
-  const inst = { bundle: BUNDLE, mxcli: { path: mxcli, version: PIN }, db, ...(db === 'postgres' ? { dbName } : {}), agents, skills, ...coverageRecord(cov), testKit: kit.ours, ...(kit.edited.length ? { testKitEdited: kit.edited } : {}), theme: themeResult.theme, requests: prev.requests || {} };
+  const inst = { bundle: BUNDLE, mxcli: { path: mxcli, version: PIN }, db, ...(db === 'postgres' ? { dbName } : {}), agents, skills, ...coverageRecord(cov), testKit: kit.ours, ...(kit.edited.length ? { testKitEdited: kit.edited } : {}), theme: themeResult.theme, ...(ownModel ? { ownModel: true } : {}), requests: prev.requests || {} };
   let request = null;
   if (opt('--request')) {
     ui.begin('saving the request');

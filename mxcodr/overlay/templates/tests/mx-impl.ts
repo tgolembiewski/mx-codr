@@ -2,6 +2,7 @@
 // Specs and tests/helpers.ts import from './mx', never from this file. Never edit it, or tests/mx.ts, to silence a
 // check (a leaked session, a failed sign-in): fix the test. Measured on Mendix 11.12 with Atlas 3 and Data Grid 2.
 import { test as base, expect, request, Page, Locator, APIRequestContext } from '@playwright/test';
+import type { BrowserContext, Request } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -96,7 +97,8 @@ function channelOql(query: string): string | undefined {
 // left out of its object. Put every column a test needs in one query: one server read per test.
 export function oql(query: string): Record<string, string>[] {
   // the run's channel first (inside mx-codr's box); else the live tool (an app Studio Pro has open); else ./mxcli
-  const out = channelOql(query) ?? direct(query);
+  let out: string;
+  try { out = channelOql(query) ?? direct(query); } catch (e) { throw withSystemAttributeHint(e); }
   let data: unknown; // stdout holds only the JSON; the row count goes to stderr
   try { data = JSON.parse(out); } catch { throw new Error(`oql: not JSON: ${out.slice(0, 200)}`); }
   if (!Array.isArray(data)) throw new Error(`oql: expected a JSON array of rows, got: ${out.slice(0, 200)}`);
@@ -106,6 +108,23 @@ export function oql(query: string): Record<string, string>[] {
   });
 }
 
+// A persistent entity stores createdDate, changedDate, owner and changedBy only when its system attribute is on
+// (in MDL an attribute of type autocreateddate, autochangeddate, autoowner or autochangedby); without it OQL says
+// "Can't find attribute with name 'createdDate' in entity 'M.E' ..." (seen in four Qwen 4 sessions, 2026-12-04/05,
+// each querying the newest game by createdDate). The thrown error then says so, and what to query by instead.
+const SYSTEM_ATTRIBUTES: Record<string, string> = { createddate: 'autocreateddate', changeddate: 'autochangeddate', owner: 'autoowner', changedby: 'autochangedby' };
+function withSystemAttributeHint(e: unknown): unknown {
+  const message = String((e as Error)?.message ?? e);
+  const m = /Can't find attribute with name '(createdDate|changedDate|owner|changedBy)' in entity '([^']+)'/i.exec(message);
+  if (!m) return e;
+  const type = SYSTEM_ATTRIBUTES[m[1].toLowerCase()];
+  const hint = ` ${m[2]} stores no ${m[1]}: Mendix keeps it only when the entity's system attribute is enabled `
+    + `(in MDL an attribute of type ${type}). Query the object by its id instead (e.g. the id the page call or `
+    + `captureOperation used), or add the attribute.`;
+  if (e instanceof Error) { e.message += hint; return e; }
+  return new Error(message + hint);
+}
+
 // Sessions alive on the server, stale ones included (System.Session: ID, SessionId, LastActive, createdDate in
 // lower case; its user by s/System.Session_User). The trial runtime allows six, then a sign-in fails.
 export function sessionsLeft(): number {
@@ -113,10 +132,18 @@ export function sessionsLeft(): number {
   return Number(row?.N ?? Object.values(row ?? {})[0] ?? NaN);
 }
 
-// Each live session's ID and its user's name ('' for an anonymous one), in one read.
-function sessionRows(): { id: string; user: string }[] {
+type SessionRow = { id: string; user: string };
+
+// Each live session's ID and its user's name ('' for a session without a user), in one read.
+function sessionRows(): SessionRow[] {
   return oql('select s.ID as ID, u.Name as UserName from System.Session as s left join s/System.Session_User/System.User as u')
     .map(r => ({ id: r.ID, user: r.UserName ?? '' }));
+}
+
+// A guest session: one nobody signed in to. An app that lets anonymous users in (project security off, or a guest
+// role) gives it a user named Anonymous_<uuid> (measured on Mendix 11.12.1); no user at all counts as a guest too.
+function isGuest(row: SessionRow): boolean {
+  return row.user === '' || /^Anonymous_[0-9a-f-]+$/i.test(row.user);
 }
 
 // ---- the per-test session check ------------------------------------------------------------------
@@ -125,11 +152,40 @@ function sessionRows(): { id: string; user: string }[] {
 // file and describe block (no beforeAll ran in between). A failed test restarts the worker, which resets it.
 let lastSeen: { scope: string; ids: Set<string> } | undefined;
 let checkOff = false;
+// The running test's check: its "before", and the sessions its browser context's teardown counted "after".
+let pending: { title: string; before: Set<string>; after?: SessionRow[] } | undefined;
 
-// `test` and `expect` for specs: @playwright/test's own, plus an automatic fixture that fails a test which
-// leaves a session alive, naming the test and the users of its extra sessions. A fixture's teardown runs after
-// test.afterEach, so the signOut there has already ended the browser session when it counts. Cost: one oql
-// read per test, two for the first test of a block (to be measured). When oql cannot read the app the check is off for the run, and mx.teardown.ts still counts.
+// Runs when the test's browser context closes, while its pages are still open: one read of the sessions. When the
+// test's extra sessions are all guest sessions, it signs out every open page that is not on about:blank,
+// or with no such page logs out the context's cookie, then reads again. Signed-in sessions are never ended here.
+async function countAfter(context: BrowserContext, check: { title: string; before: Set<string> }): Promise<SessionRow[]> {
+  const after = sessionRows();
+  const extra = after.filter(r => !check.before.has(r.id));
+  if (extra.length === 0 || !extra.every(isGuest)) return after;
+  let pages = 0;
+  for (const page of context.pages()) {
+    if (page.url() === 'about:blank') continue; // no app runs there; signOut would wait 20 s for one
+    pages++;
+    await signOut(page).catch(() => undefined); // the second read is the verdict
+  }
+  if (pages === 0) { // never on a cookie a page signed out: reading its token could open a new guest session
+    const token = await readToken(context.request);
+    if (token) await postLogout(context.request, token).catch(() => undefined);
+  }
+  const now = sessionRows();
+  const ended = extra.filter(r => !now.some(n => n.id === r.id)).length;
+  if (ended > 0) console.log(`"${check.title}": the kit ended ${ended} guest session(s) the test left (no sign-in)`);
+  return now;
+}
+
+// `test` and `expect` for specs: @playwright/test's own, plus an automatic check that fails a test which leaves a
+// session alive, naming the test and the users of its extra sessions. A signed-in user's session must be ended by
+// the test (signOut in test.afterEach, which runs before this check); guest sessions are ended by the kit when the
+// test's own browser context closes. The sessionCheck fixture has no dependencies, so it does not create a page or
+// a context: Playwright sets it up first and tears it down last, after the context has closed. The kit's `context`
+// fixture wraps Playwright's, so it exists only when the test, a hook or `page` uses it, and its teardown runs while
+// the pages are open. Cost: one oql read per test (two for the first test of a block), one more when guest sessions
+// were found. When oql cannot read the app the check is off for the run, and mx.teardown.ts still counts.
 export const test = base.extend<{ sessionCheck: void }>({
   sessionCheck: [async ({}, use, testInfo) => {
     const scope = testInfo.titlePath.slice(0, -1).join(' > ');
@@ -141,16 +197,31 @@ export const test = base.extend<{ sessionCheck: void }>({
         console.log(`per-test session check off: oql failed (${(e as Error).message.split('\n')[0]})`);
       }
     }
+    pending = before && !checkOff ? { title: testInfo.title, before } : undefined;
     await use();
+    const counted = pending?.after;
+    pending = undefined;
     if (!before || checkOff) return;
-    let after: { id: string; user: string }[];
-    try { after = sessionRows(); } catch { return; }
+    let after: SessionRow[];
+    if (counted) after = counted;
+    else try { after = sessionRows(); } catch { return; }
     const extra = after.filter(r => !before.has(r.id));
     if (extra.length === 0) { lastSeen = { scope, ids: new Set(after.map(r => r.id)) }; return; }
     const users = extra.map(r => r.user || '(anonymous)').join(', ');
+    if (extra.every(isGuest)) {
+      throw new Error(`"${testInfo.title}" left ${extra.length} guest session(s) alive on the server (no sign-in), user(s): ${users}, `
+        + 'and the kit could not end them. Add test.afterEach(async ({ page }) => signOut(page)); and call signOut(p) for '
+        + 'every page the test opened in a browser context of its own; never silence this check, fix the test.');
+    }
     throw new Error(`"${testInfo.title}" left ${extra.length} session(s) alive on the server, user(s): ${users}. `
       + 'End a browser session with signOut(page) in test.afterEach; never silence this check, fix the test.');
   }, { auto: true }],
+  context: async ({ context }, use) => {
+    await use(context);
+    const check = pending;
+    if (!check || checkOff) return;
+    try { check.after = await countAfter(context, check); } catch { /* the check reads again */ }
+  },
 });
 // Playwright's expect, so a spec takes both from one import.
 export { expect };
@@ -199,7 +270,9 @@ export async function signIn(page: Page, user: string, homeMarker: string, passw
     try { alive = String(sessionsLeft()); } catch { /* oql failed: the count stays unknown */ }
     const cause = alive !== '0' && alive !== 'an unknown number of'
       ? `a test leaked its session (signOut in test.afterEach; restart the runtime with ./mxcli run restart -p ${mprFile()})`
-      : refused ? 'not a leak: check the user name and its password' : `not a leak: check the home marker ${homeMarker}`;
+      : refused ? 'not a leak: check the user name and its password, and that project security is not Off (with security '
+        + 'Off the runtime makes no demo users, so every sign-in fails as an unknown user)'
+        : `not a leak: check the home marker ${homeMarker}`;
     throw new Error(`sign-in as ${user} ${refused ? 'failed ("Sign in failed.")' : 'did not complete in 20 s'}; ${alive} sessions alive on the server: ${cause}`);
   }
   const took = Date.now() - started;
@@ -320,6 +393,125 @@ export async function dismissDialog(page: Page) {
 export async function menuItems(page: Page): Promise<string[]> {
   const items = await page.locator('.mx-navigationtree a').allInnerTexts();
   return items.map(t => t.trim()).filter(t => t.length > 0);
+}
+
+type MenuState = { text: string; clickable: boolean };
+const MENU_ITEMS = '[role=menuitem], .mx-navigationtree a, .mx-menubar a, .mx-navbar a';
+
+// A menu item by its caption, clicked where a person sees it. Atlas pages often hold two copies of the menu: a top bar
+// ([role=menuitem]) and a sidebar navigation tree (.mx-navigationtree a, also role=menuitem) that is off-canvas until
+// its toggle opens it. Playwright calls that off-canvas copy visible, and a click on it waits until it times out
+// ("element is outside of the viewport", "<div class=\"mx-placeholder\"> ... intercepts pointer events"; seen
+// 2026-12-05 with Atlas_TopBar, Mendix 11.17). So the item clicked is the first one with exactly that text whose centre
+// is inside the window and is the element the pointer would hit there. Then clickAndSettle (until, timeout as there).
+export async function openMenuItem(page: Page, caption: string, options: SettleOptions = {}) {
+  const timeout = options.timeout ?? 15_000;
+  const deadline = Date.now() + timeout;
+  const want = caption.replace(/\s+/g, ' ').trim();
+  const items = page.locator(MENU_ITEMS);
+  let states: MenuState[] = [];
+  for (;;) {
+    states = await items.evaluateAll((els: Element[]) => els.map(el => {
+      const text = (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+      const r = el.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const inside = r.width > 0 && r.height > 0 && x >= 0 && y >= 0 && x < window.innerWidth && y < window.innerHeight;
+      const hit = inside ? document.elementFromPoint(x, y) : null;
+      return { text, clickable: !!hit && (hit === el || el.contains(hit)) };
+    })).catch(() => [] as MenuState[]);
+    const i = states.findIndex(s => s.text === want && s.clickable);
+    if (i >= 0) {
+      await clickAndSettle(page, items.nth(i), { until: options.until, timeout: Math.max(1, deadline - Date.now()) });
+      return;
+    }
+    if (Date.now() > deadline) break;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  const seen = [...new Set(states.filter(s => s.clickable && s.text).map(s => s.text))];
+  const hidden = states.filter(s => s.text === want).length;
+  throw new Error(`openMenuItem: no menu item "${want}" a person can click within ${timeout / 1000} s`
+    + (hidden ? ` (${hidden} with that text, none in view: a hidden sidebar copy, or a sub-menu not opened)` : '')
+    + `; the menu items in view: ${seen.length ? seen.map(t => `"${t}"`).join(', ') : 'none'}`);
+}
+
+// ---- a page by its URL ------------------------------------------------------------------------------
+
+// Only a page with a URL (create page ... (Url: 'x')) opens at /p/x. A page without one, or a wrong path, shows the
+// role's home page with no error (an unknown URL while signed in, measured on 11.12), and the test then checks the
+// wrong page (seen 2026-12-04: two test runs lost). Whether Mendix rewrites the address bar then is not measured, so
+// the proof is `expect`, a selector or locator only the wanted page shows, visible within the timeout (15 s); else
+// it throws, naming the path and the address the browser is at. The login form instead (not signed in, or a role the
+// page refuses) is named as that. Specs use it instead of page.goto for a page they expect to open; a refusal test,
+// which expects the login form, keeps page.goto.
+export async function openPage(page: Page, urlPath: string, options: { expect: string | Locator; timeout?: number }) {
+  const timeout = options.timeout ?? 15_000;
+  const marker = typeof options.expect === 'string' ? page.locator(options.expect).first() : options.expect;
+  await page.goto(urlPath);
+  const shown = await marker.waitFor({ state: 'visible', timeout }).then(() => true, () => false);
+  if (shown) return;
+  const at = page.url();
+  if (await page.locator('#usernameInput').first().isVisible().catch(() => false)) {
+    throw new Error(`openPage: ${urlPath} shows the login form (at ${at}): sign in first, or this role may not open the page`);
+  }
+  throw new Error(`openPage: ${urlPath} did not show ${String(options.expect)} within ${timeout / 1000} s; the browser is at ${at}. `
+    + `This page has no URL (or it is not ${urlPath}): open it the way a person does, from the menu or a button`);
+}
+
+// ---- a click, and Mendix done with it --------------------------------------------------------------
+
+const QUIET_MS = 300;
+const PROGRESS = '.mx-progress, .mx-progress-indicator';
+type SettleOptions = { until?: Locator | (() => boolean | Promise<boolean>); timeout?: number };
+
+// A click resolves when the browser has dispatched it, not when Mendix is done: the microflow behind a button runs as
+// a POST to /xas/, often a tick after the click and sometimes followed by a second one (a refresh, the next page's
+// data), and an assertion in between reads the old page, or clicks it while it reloads (seen 2026-12-04: a reset
+// that had not committed yet, a "copy" asserted before its microflow ran). Settled means: no /xas/ request in flight,
+// no progress indicator shown (.mx-progress, .mx-progress-indicator: the selectors v1's helpers waited on; not
+// measured on 11.12), both for QUIET_MS in a row, and then `until` met. `until` is the real guarantee: the state the
+// click must lead to (a locator that becomes visible, or a function that returns true). Bounded by `timeout`; the
+// error names what was still pending.
+export async function clickAndSettle(page: Page, target: Locator, options: SettleOptions = {}) {
+  const timeout = options.timeout ?? 15_000;
+  const deadline = Date.now() + timeout;
+  const inFlight = new Set<Request>();
+  let last = Date.now();
+  const started = (r: Request) => { if (r.url().includes('/xas/')) { inFlight.add(r); last = Date.now(); } };
+  const ended = (r: Request) => { if (inFlight.delete(r)) last = Date.now(); };
+  page.on('request', started);
+  page.on('requestfinished', ended);
+  page.on('requestfailed', ended);
+  const nap = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+  const fail = (what: string) => new Error(`clickAndSettle: after the click on ${String(target)}, ${what} within ${timeout / 1000} s`);
+  try {
+    await target.click({ timeout: Math.max(1, deadline - Date.now()) });
+    last = Date.now();
+    for (;;) {
+      const busy = await page.locator(PROGRESS).first().isVisible().catch(() => false);
+      if (busy) last = Date.now();
+      if (inFlight.size === 0 && !busy && Date.now() - last >= QUIET_MS) break;
+      if ((inFlight.size || busy) && Date.now() > deadline) {
+        const urls = [...inFlight].map(r => `${r.method()} ${new URL(r.url()).pathname}`).join(', ');
+        throw fail(inFlight.size ? `${inFlight.size} /xas/ request(s) still in flight (${urls})` : `the progress indicator (${PROGRESS}) still shown`);
+      }
+      await nap(50);
+    }
+    const until = options.until;
+    if (until === undefined) return;
+    if (typeof until === 'function') {
+      while (!(await until())) {
+        if (Date.now() > deadline) throw fail('the until condition still false');
+        await nap(50);
+      }
+      return;
+    }
+    await until.waitFor({ state: 'visible', timeout: Math.max(1, deadline - Date.now()) })
+      .catch((e: Error) => { throw fail(`${String(until)} not visible (${String(e?.message ?? e).split('\n')[0]})`); });
+  } finally {
+    page.off('request', started);
+    page.off('requestfinished', ended);
+    page.off('requestfailed', ended);
+  }
 }
 
 // ---- calls the client makes, recorded and forged ---------------------------------------------------

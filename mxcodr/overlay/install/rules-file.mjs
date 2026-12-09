@@ -17,7 +17,9 @@ const RULE_FILES = { claude: '.claude/rules/mxcodr.md', cursor: '.cursor/rules/m
 // live: the Studio Pro extension's live mode (lib/live.mjs): the live edits, and .claude/rules/mxcodr-live.md.
 // skillsOff: skills switched off in the extension's Rules tab (lib/skilloff.mjs): the texts leave them out; [] =
 // what it always wrote.
-export function writeRules(app, agents, { coverage = false, live = false, skillsOff = [] } = {}) {
+// ownModel: the "Own model" switch (lib/ownmodel.mjs): the rule texts without a syntax look-up before writing, and
+// the own-model section; false = what it always wrote.
+export function writeRules(app, agents, { coverage = false, live = false, skillsOff = [], ownModel = false } = {}) {
   const out = [];
   const text = readTemplate('mxcodr.md');
   const write = (rel, body, mdc) => {
@@ -28,20 +30,20 @@ export function writeRules(app, agents, { coverage = false, live = false, skills
     if (errs.length) throw new Error(`${rel}: ${errs.join('; ')}`);
     out.push(`rule file -> ${rel}`);
   };
-  if (agents.includes('claude')) write(RULE_FILES.claude, ruleText(SKILLS_DIR.claude, text, { coverage, live, skillsOff }), false);
+  if (agents.includes('claude')) write(RULE_FILES.claude, ruleText(SKILLS_DIR.claude, text, { coverage, live, skillsOff, ownModel }), false);
   else rmIf(app, RULE_FILES.claude, out);
   if (live && agents.includes('claude')) {
     const f = path.join(app, LIVE_RULE_FILE);
     fs.writeFileSync(f, liveRuleWithoutSkills(readTemplate('live.md'), skillsOff));
     out.push(`rule file -> ${LIVE_RULE_FILE}`);
   }
-  if (agents.includes('cursor')) write(RULE_FILES.cursor, mdcText(text, { coverage, live, skillsOff }), true);
+  if (agents.includes('cursor')) write(RULE_FILES.cursor, mdcText(text, { coverage, live, skillsOff, ownModel }), true);
   else rmIf(app, RULE_FILES.cursor, out);
   const agentsMd = path.join(app, 'AGENTS.md');
   const dir = agentsBlockDir(agents);
   let old = fs.existsSync(agentsMd) ? fs.readFileSync(agentsMd, 'utf8') : '';
   if (dir) {
-    const block = ruleText(dir, text, { coverage, live, skillsOff });
+    const block = ruleText(dir, text, { coverage, live, skillsOff, ownModel });
     const errs = checkRule(block);
     if (errs.length) throw new Error(`AGENTS.md block: ${errs.join('; ')}`);
     // `mxcli init` regenerates an AGENTS.md without its markers whole, and keeps what lies outside them:

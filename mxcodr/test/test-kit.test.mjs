@@ -8,7 +8,7 @@ import fs from 'node:fs';
 const read = p => fs.readFileSync(new URL(`../overlay/templates/tests/${p}`, import.meta.url), 'utf8');
 const KIT = ['mx-impl.ts', 'mx.ts', 'mx.teardown.ts', 'playwright.config.ts', 'package.json'];
 export const EXPORTS = ['test', 'expect', 'env', 'PASSWORD', 'BASE', 'oql', 'sessionsLeft', 'signIn', 'signOut', 'apiContext', 'marker', 'rowOf', 'cell',
-  'filterGrid', 'pickCombo', 'fillInput', 'dialogText', 'dismissDialog', 'menuItems', 'Operation', 'captureOperation', 'forgeOperation', 'retrieveByIds'];
+  'filterGrid', 'pickCombo', 'fillInput', 'dialogText', 'dismissDialog', 'menuItems', 'openMenuItem', 'openPage', 'clickAndSettle', 'Operation', 'captureOperation', 'forgeOperation', 'retrieveByIds'];
 // so2's app vocabulary, and any demo user or module name: none of it belongs in a kit for any app
 const APP_WORDS = /\bSales\.|\bOrders?\b|\bInvoices?\b|\bCustomers?\b|\bProducts?\b|demo_|b2bfull|\bShop\b|\bUSERS\b|\bHOME\b/;
 
@@ -68,6 +68,8 @@ test('signIn waits 20 s for the home marker or "Sign in failed", and its failure
   assert.match(mx, /getByText\('Sign in failed'\)/);
   assert.match(mx, /did not complete in 20 s'\}; \$\{alive\} sessions alive on the server/);
   assert.doesNotMatch(mx, /45_000/);
+  // live.177: Qwen 4 spent two sign-ins on an app with security Off; the refusal names that cause too
+  assert.match(mx, /project security is not Off \(with security '\s*\+ 'Off the runtime makes no demo users/);
 });
 
 test('signOut never returns silently on a missing token, and a leak names the test and the users', () => {
@@ -80,6 +82,12 @@ test('signOut never returns silently on a missing token, and a leak names the te
   assert.match(mx, /\{ auto: true \}/);
   assert.match(mx, /left \$\{extra\.length\} session\(s\) alive on the server, user\(s\): \$\{users\}/);
   assert.match(mx, /"\$\{testInfo\.title\}"/);
+  // guest sessions: the kit ends them in its `context` fixture (no extra page); one it cannot end names the line to add
+  assert.match(mx, /^  context: async \(\{ context \}, use\) => \{$/m);
+  assert.match(mx, /context\.pages\(\)/);
+  assert.doesNotMatch(mx, /newPage\(/, 'the check never opens a page');
+  assert.match(mx, /left \$\{extra\.length\} guest session\(s\) alive on the server \(no sign-in\)/);
+  assert.match(mx, /Add test\.afterEach\(async \(\{ page \}\) => signOut\(page\)\);/);
   assert.doesNotMatch(mx, /Name != |Name <> |not in \(/, 'no session check ignores a user');
   const td = read('mx.teardown.ts');
   assert.match(td, /sessions left after the run, user\(s\): \$\{users\}/);

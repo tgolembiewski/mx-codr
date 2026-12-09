@@ -36,49 +36,8 @@ mxcli's `create-page` and `custom-widgets` (its `reference/native-widgets.md`); 
   one on a web page.
 - **Icons are glyphs**: `Icon: glyph <code>`, found with `./mxcli -p App.mpr -c "list glyphs like 'save'"`.
 
-Passed `./mxcli check` and `mx check` with 0 errors (Mendix 11.12.1, Native Mobile Resources 12.3.0):
-
-```sql
-mdl 1;
-create or modify page Tasks."Task_NewEdit" (
-  Params: ( $Task: Tasks."Task" ),
-  Title: 'Task',
-  Layout: Atlas_Core.NativePhone_Default
-) {
-  dataview TaskNewEdit_TaskForm (DataSource: $Task) {
-    textbox TaskNewEdit_TitleInput (Label: 'Title', Attribute: Title)
-    datepicker TaskNewEdit_DueDatePicker (Label: 'Due', Attribute: DueDate)
-    nativeswitch TaskNewEdit_DoneSwitch (booleanAttribute: IsDone, showLabel: true, label: 'Done')
-    nativeslider TaskNewEdit_PrioritySlider (valueAttribute: Priority, minimumValue: '0', maximumValue: '5', stepSize: '1')
-    actionbutton TaskNewEdit_SaveButton (Caption: 'Save', Action: save changes, ButtonStyle: Primary, Icon: glyph 57702)
-  }
-};
-create or modify page Tasks."Task_Overview" (
-  Title: 'Tasks',
-  Layout: Atlas_Core.NativePhone_Default
-) {
-  nativegallery TaskOverview_TasksGallery (DataSource: database from Tasks."Task" where IsDone = false,
-      phoneColumns: 1, onClick: show page Tasks."Task_NewEdit") {
-    template {
-      dynamictext TaskOverview_TitleText (Content: '{1}', ContentParams: ({1} = Title))
-      nativebadge TaskOverview_TaskBadge (caption: 'Open')
-    }
-  }
-};
-create or modify page Tasks."Task_About" (
-  Title: 'About',
-  Layout: Atlas_Core.NativePhone_Default
-) {
-  nativeimage TaskAbout_LogoImage (datasource: 'imageUrl', imageUrl: 'https://example.com/logo.png',
-    widthUnit: 'points', customWidth: 80, heightUnit: 'points', customHeight: 80)
-};
-create or modify navigation NativePhone
-  home page Tasks."Task_Overview"
-{
-  menu item 'Tasks' ( OnClick: show page Tasks."Task_Overview", Icon: glyph 57430 )
-  menu item 'About' ( OnClick: show page Tasks."Task_About", Icon: glyph 57478 )
-};
-```
+A form with `nativeswitch` and `nativeslider`, a `nativegallery` list, a `nativeimage` and the bottom bar,
+all passing `./mxcli check` and `mx check`: `reference/pages-example.md`; read it before your first native page.
 
 ## Navigation
 
@@ -99,20 +58,12 @@ writes; hybrid profiles are not supported. Offline sync (`sync (...)`) is in `ma
 
 ## Testing
 
-No browser opens a native screen, so the browser rule cannot hold for what only the phone shows. Each such
-requirement still gets a spec in `tests/` that asserts its content on the server side, with the kit's means
-that need no native screen:
-
-- **What is stored**: `oql` after the server call the phone makes. It reads as administrator, so it shows the
-  result, never who may see it.
-- **A refusal**: sign in on the web profile (`signIn` waits for a home-page marker, so each phone role keeps a web
-  home page) and attempt it as that role, `retrieveByIds` for a read. A refused synced change answers 200 and is
-  not stored: assert on the data. A 560 "illegally add an object" is a malformed call, not a refusal.
-- **Server logic no request reaches**: a microflow test (mxcli's `test-microflows`); a published service: `apiContext`.
-
-Nanoflows run on the device: put a rule the server must enforce in an access rule or a microflow, and test it
-there. Web pages of the same app keep the browser tests. In the `requirement -> test` table mark these rows
-"server side", and say plainly in your summary that the native screens were not tested in a browser or on a device.
+No browser opens a native screen. Each requirement only the phone shows still gets a spec in `tests/` that
+asserts on the server side: `oql` for what is stored, a refusal attempted as that role signed in on the web
+profile (so each phone role keeps a web home page), a microflow test or `apiContext` for server logic. Mark
+those rows "server side" in the `requirement -> test` table, and say in your summary that the native screens
+were not tested in a browser or on a device. Nanoflows run on the device: a rule the server must enforce
+goes in an access rule or a microflow. Each case in full, and what a refused sync answers: `reference/testing.md`.
 
 ## Errors `./mxcli check` passes and the build refuses
 

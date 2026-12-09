@@ -5,10 +5,8 @@ description: "Ask the person what the app must do before building it: roles, dat
 
 # Ask before you build
 
-A short request ("make me an invoice chasing app") leaves most of the app open. Whatever you
-guess there, the person corrects after you report it finished, and that is the most expensive
-rework. Ask first, record the answers as requirements, then build them and keep a test for each
-(skill `durable-tests`).
+Ask first, record the answers as requirements, then build them and keep a test for each (skill
+`durable-tests`). Why, and each rule of section 3 in full with its reasons: `reference/recording.md`.
 
 ## 0. Should you ask at all?
 
@@ -60,15 +58,11 @@ over after the second round becomes an assumption with its recommended answer.
   add next" in your final report, where the person approves it. What a finished Mendix app needs
   whether or not the request names it (sign-in, Log out, the signed-in user's name, folders,
   captions, demo users, a home page) is not an extra; build it and say so in the report.
-- **Keep what the request spells out.** A requirement is a paraphrase, and the details fall out of
-  a paraphrase: a count ("exactly 8 characters", "last 6 weeks"), a bound (a quantity > 0), a
-  format, a caption in quotes ("Add to cart"), a place ("a bar above the table"), a state
-  ("disabled", not hidden), "unique", "default". Copy the words into the requirement and write its
-  "checked when" so that it asserts them: the literal number or caption, never a value read back
-  from the app's own data. "Do not simplify" and "literally" in a request are binding.
-- **A departure is an assumption with its proof.** What the request says about a screen or a step
-  is built as written. What you cannot build is recorded as `Assumed: ... because <the mx check or
-  runtime error text>`; "simpler" or "it is hidden instead" is no proof.
+- **Keep what the request spells out**: a count, a bound, a format, a quoted caption, a place, a state
+  ("disabled", not hidden), "unique", "default" go into the requirement word for word, and its "checked when"
+  asserts the literal, never a value read back from the app. "Do not simplify" and "literally" are binding.
+- **A screen or step the request describes is built as written; a departure is an assumption with its
+  proof**: `Assumed: ... because <the mx check or runtime error text>`; "simpler" is no proof.
 - **One requirement per acceptance criterion**, one sentence that starts with its number, anchored
   where it will be built -- the anchor names the page, microflow or attribute that will build it, never
   a bare module, and it may not exist yet (that reads as "not built yet"):
@@ -82,16 +76,13 @@ over after the second round becomes an assumption with its recommended answer.
   (`docs/requests/02.md`) continues after the highest number already in `docs/brain/plan/` and in the queue
   (`./mxcli brain staged`), never from R1. A requirement the person drops keeps its number: add `(dropped: <the reason>)` to the end
   of its heading in `docs/brain/plan/` and leave the line under the heading as it is.
-- **Every number, limit and place the request names is its own requirement** ("one Employee, one
-  Manager, two customers"; "a filter bar above the table"): what is not recorded is lost to the
-  next session.
+- **Every number, limit and place the request names is its own requirement.**
 - **An assumption is only what the person did not decide** -- a question left over after the
   second round, one they left to you, and every answer when nobody can answer -- captured as an
   open question: `./mxcli brain capture "Assumed: one currency, EUR" --open -p <app>.mpr --json`. An answer
   the person gave or accepted ("all as recommended" included) is a requirement, never `--open`.
-- **A feature that needs a key, an account or an outside service is built, not deferred**: build
-  it to work with a stand-in when the key is missing (a template text for an AI draft, a mock for
-  a service), read the key from a constant left empty, and record the key as an open question.
+- **A feature that needs a key, an account or an outside service is built, not deferred**: with a stand-in
+  while the key is missing, the key in a constant left empty and recorded as an open question.
 - **Capture a slice in one command:** chain its captures with `&&`, not one tool call each.
 
 Then show the person the list -- each requirement as its sentence, grouped by slice. Captures wait in
@@ -131,4 +122,3 @@ invoices', ...)`), so a red test says which requirement it is. `./mxcli brain pl
 counts what is built against what was asked, and, with coverage on, `node tests/coverage.mjs` what is
 tested. In the final report, list the assumptions still open for the person to settle.
 
-The question format comes from Matt Pocock's `grilling` skill (github.com/mattpocock/skills, MIT).

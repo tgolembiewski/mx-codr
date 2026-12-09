@@ -173,7 +173,8 @@ test('the texts: the rule (every shape, still 39 lines), live.md, module-structu
   assert.match(ms, /\*\*Never create a document in one\.\*\*/);
   assert.match(ms, /\*\*Use what the module offers for this\*\*/);
   assert.match(ms, /copy it into a module of your own named `<Module>Ext`/);
-  assert.match(ms, /- \[ \] No document in a Marketplace module was added or changed/);
+  // 2026-12-04 (second slimming): the checklist is in reference/starting-and-checklist.md
+  assert.match(skill('module-structure/reference/starting-and-checklist.md'), /- \[ \] No document in a Marketplace module was added or changed/);
   const ref = skill('module-structure/reference/marketplace-ext.md');
   assert.match(ref, /\*\*Never add a document to a Marketplace module, and never edit one inside it\.\*\*/);
   assert.match(ref, /\*\*Already added a document to the module\?\*\*/);

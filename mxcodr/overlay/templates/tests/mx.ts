@@ -5,8 +5,8 @@
 import type { Page, Locator, APIRequestContext } from '@playwright/test';
 import * as kit from './mx-impl';
 
-/** @playwright/test's test, plus an automatic check after each test: a session the test left alive on the server fails
- * that test, naming it and the session's user. */
+/** @playwright/test's test, plus an automatic check after each test: a signed-in session the test left alive on the server
+ * fails that test, naming it and the session's user. Guest sessions (no sign-in) of the test's pages are ended by the kit. */
 export const test = kit.test;
 /** @playwright/test's expect. */
 export const expect = kit.expect;
@@ -52,6 +52,16 @@ export const dialogText: (page: Page) => Promise<string> = kit.dialogText;
 export const dismissDialog: (page: Page) => Promise<void> = kit.dismissDialog;
 /** The navigation menu's item texts. */
 export const menuItems: (page: Page) => Promise<string[]> = kit.menuItems;
+/** Clicks the menu item with exactly this caption that a person can click (top bar or navigation tree, whichever is in
+ * view; a plain locator may pick Atlas's hidden sidebar copy), then waits as clickAndSettle does. Throws naming the items in view. */
+export const openMenuItem: (page: Page, caption: string, options?: { until?: Locator | (() => boolean | Promise<boolean>); timeout?: number }) => Promise<void> = kit.openMenuItem;
+/** page.goto(urlPath), then waits 15 s for `expect` (a selector or locator only that page shows); else it fails: a page
+ * without a URL shows the home page instead, silently. Use it, not page.goto, for a page the test expects to open. */
+export const openPage: (page: Page, urlPath: string, options: { expect: string | Locator; timeout?: number }) => Promise<void> = kit.openPage;
+/** Clicks target, then waits until Mendix is done: no /xas/ call in flight and no progress indicator for 300 ms, then
+ * `until` (a locator visible, or a check that returns true): the state the click leads to. Within timeout (15 s), else it throws,
+ * naming what was still pending. Use it for every click that runs a microflow, before the next assertion or click. */
+export const clickAndSettle: (page: Page, target: Locator, options?: { until?: Locator | (() => boolean | Promise<boolean>); timeout?: number }) => Promise<void> = kit.clickAndSettle;
 
 /** A recorded button call: its operation id and parameters ({ <parameter>: { guid } } names an object by its id). */
 export type Operation = kit.Operation;

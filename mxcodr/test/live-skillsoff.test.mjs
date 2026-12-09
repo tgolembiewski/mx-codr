@@ -31,7 +31,7 @@ test('skillsOff: the section naming the skills loses their lines, the format che
   assert.equal(liveRuleWithoutSkills(live, []), live);
   const l = liveRuleWithoutSkills(live, ['film-tests', 'durable-tests']);
   assert.doesNotMatch(l, /A film of a test|film-tests|`durable-tests`/);
-  assert.match(l, /set one yourself \(a random one in/);
+  assert.match(l, /set one\n  yourself \(with `\.\/mxcodr-live exec` on every demo user/);
   assert.match(l, /- Microflow tests: /, 'the next bullet stays');
 });
 

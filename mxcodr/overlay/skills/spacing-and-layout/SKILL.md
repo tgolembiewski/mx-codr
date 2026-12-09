@@ -7,231 +7,96 @@ description: "A finished-looking screen: Atlas Spacing instead of CSS (own SCSS 
 
 A screen can pass `mx check`, lint and every test and still look broken. Widget syntax is in mxcli's
 `create-page` and `alter-page`; colour, type and branding in `atlas-design`; own SCSS in [reference/own-styles.md](reference/own-styles.md).
+Each rule below in full, with its reasons and longer examples: `reference/structure-and-forms.md` (spacing,
+structure, forms, inputs) and `reference/grids-and-lists.md` (grids, lists, charts, icons, Back).
 
 ## Spacing between widgets
 
-**When widgets share a line, give them `margin-right` between them and the same `margin-bottom` on
-all of them.** Inline means buttons, link buttons, paragraph text, images, checkboxes: Atlas puts
-them on one line, and that line wraps when the window narrows.
+**Widgets that share a line (buttons, link buttons, text, images, checkboxes) get `margin-right` between
+them and the same `margin-bottom` on all of them**, through the **Spacing** design property, never `Class:`,
+`Style:` or CSS. Values: **`None` `S` `M` `L`** only (`'XL'` fails `mx check` with CE6083). An inline widget
+with a widget right under it gets `margin-bottom` (`S`, or `M` above a grid, list or card). Block widgets
+(inputs in a data view, grids, lists, layout grids, containers, snippet calls, rows, columns) get none.
 
 ```sql
 actionbutton InvoiceDetail_EditButton (Caption: 'Edit', Action: show page Sales.Invoice_Edit(Invoice = $Invoice),
   Icon: 'Atlas_Core.Atlas_Filled.pencil', DesignProperties: ('Spacing': ('margin-right': 'S', 'margin-bottom': 'S')))
-actionbutton InvoiceDetail_SendButton (Caption: 'Send', Action: call microflow Sales.ACT_Invoice_Send(Invoice = $Invoice),
-  Icon: 'Atlas_Core.Atlas_Filled.email', DesignProperties: ('Spacing': ('margin-bottom': 'S')))
 ```
-
-Without `margin-right` the buttons touch; with `margin-bottom` on one only they sit out of line. That is
-Studio Pro's own **Spacing** design property, not `Class:`, `Style:` or custom CSS.
-
-- Sides: `margin-top|right|bottom|left`, the same as `padding-`; on any widget, row or column.
-- Values: **`None` `S` `M` `L`** only. Atlas Core defines nothing else; `mxcli check` accepts `'XL'`
-  and `mx check` then fails with CE6083 "Design property Spacing is not supported by your theme".
-- **An inline widget with a widget right under it gets `margin-bottom`**: a button, link button, heading,
-  text, image, checkbox, a filter on its own line (a `controlbar`'s, not a column's; example under Grids).
-  `S`, or `M` above a grid, list or card from outside it. Atlas gives them no vertical margin: they touch.
-
-Block widgets carry the theme's spacing; margins on them make it worse: inputs in a data view, `datagrid`,
-`listview`, `gallery`, `layoutgrid`, `container`, `snippetcall`, a grid row or column, a footer or header.
 
 ## Structure: one layout grid, one layout
 
-The layout grid, the one layout, the menu and the icon-collection icons in this skill are for web pages. A native
-page (an `Atlas_Core.NativePhone_` layout) follows the `native-mobile` skill: not the web grid shape, no web layout,
-a bottom bar instead of a menu, glyph icons.
+These are for web pages; a native page (an `Atlas_Core.NativePhone_` layout) follows the `native-mobile` skill.
 
-**When you place widgets on a page, put them all inside one `layoutgrid`,** the top row and heading too. The grid
-makes the screen responsive (column widths put two things side by side on a desktop and stack them on
-a phone), and it is the page's side margin: the Atlas_Core layouts add none, so a widget placed
-straight on the page sits against the menu and the window edge. Pop-ups are framed by their own padding.
+- **Every widget of a page sits inside one `layoutgrid`**, the top row and heading too: it is the page's
+  side margin and makes it responsive. Pop-ups are framed by their own padding.
+- **One layout for every page that is not a pop-up** (`Atlas_Core.Atlas_Default` or `Atlas_Core.Atlas_TopBar`),
+  picked at the start and given to every new page. Pop-ups, the login page and phone or tablet pages differ.
+- **A heading on every page**: an `H1`-`H3` `dynamictext`, or one header snippet every page calls; the page
+  `Title:` feeds only the browser tab.
+- **A page a person navigates to has a URL** (`Url: 'orders'`, `Url: 'order/{Order/Id}'`); pop-ups and the
+  login page have none.
 
 ```sql
 layoutgrid InvoiceOverview_PageLayout {
-  row {
-    column (DesktopWidth: 8) {
-      dynamictext InvoiceOverview_HeadingText (Content: 'Invoices', RenderMode: H2, DesignProperties: ('Spacing': ('margin-bottom': 'S')))
+  row { column (DesktopWidth: 12) {
+    dynamictext InvoiceOverview_HeadingText (Content: 'Invoices', RenderMode: H2, DesignProperties: ('Spacing': ('margin-bottom': 'S')))
+    datagrid InvoiceOverview_InvoicesGrid (DataSource: database from Sales.Invoice) {
+      column (Attribute: Number, Caption: 'Number') { textfilter InvoiceOverview_NumberFilter }
     }
-  }
-  row {
-    column (DesktopWidth: 12) {
-      datagrid InvoiceOverview_InvoicesGrid (DataSource: database from Sales.Invoice) {
-        column (Attribute: Number, Caption: 'Number') { textfilter InvoiceOverview_NumberFilter }
-      }
-    }
-  }
+  } }
 }
 ```
 
-**One layout for every page that is not a pop-up**: two layouts make the menu change shape as the user
-moves. Pick it at the start, `Atlas_Core.Atlas_Default` (sidebar, hamburger on a phone) or
-`Atlas_Core.Atlas_TopBar` for a top bar, and give every new page that `Layout:`, a template home page
-too. Pop-ups, the login page and phone or tablet pages differ on purpose. To move existing pages:
-`alter pages in Sales set layout = Atlas_Core.Atlas_Default where layout = Atlas_Core.Atlas_TopBar;`,
-and the same `Layout:` in the scripts that create them, or a re-run moves them back.
+## Create and edit forms
 
-**A heading on a page.** The page `Title:` feeds only the browser tab: a page with no heading widget
-opens unlabelled. Either an `H1`-`H3` `dynamictext` in each page, or one header snippet every page calls
-(see `reuse-and-snippets`), one way per app. A header the request puts on every page includes pop-ups;
-the signed-in bar and sign-out never do: a pop-up opens over a page that already shows them.
-
-**A page a person navigates to has a URL** (`Url: 'orders'`), so it can be bookmarked, shared and
-reloaded; a page with an object parameter carries it, `Url: 'order/{Order/Id}'`. Pop-ups, the login
-page and pages whose parameter cannot sit in a URL have none.
-
-## Create and edit forms: pop-up or full page
-
-**Pop-up** when the form is the object's own fields and fits a dialog without scrolling: one data view,
-its inputs in one column, no grid, list, tabs or nested data view, no wide free text; it opens over the
-list the user came from. **Full page** when the object is edited with related objects (a header with its
-lines, a record with its attachments), the form needs tabs or a wide layout, or Save is out of sight.
-
-```sql
-create or modify page Sales.Customer_NewEdit (
-  Params: ( $Customer: Sales.Customer ), Title: 'Edit customer',
-  Layout: Atlas_Core.PopupLayout, PopupWidth: 600, PopupResizable: true
-) {
-  layoutgrid CustomerNewEdit_FormLayout {
-    row {
-      column (DesktopWidth: AutoFill) {
-        dataview CustomerNewEdit_CustomerForm (DataSource: $Customer) {
-          textbox CustomerNewEdit_NameInput (Label: 'Name', Attribute: Name)
-          textarea CustomerNewEdit_NotesInput (Label: 'Notes', Attribute: Notes)
-          footer {
-            actionbutton CustomerNewEdit_SaveButton (Caption: 'Save', Action: save changes close page, ButtonStyle: Primary,
-              Icon: 'Atlas_Core.Atlas_Filled.floppy-disk')
-          }
-        }
-      }
-    }
-  }
-};
-```
-
-- A pop-up uses a layout of type `ModalPopup` (`Atlas_Core.PopupLayout`), which blocks the screen
-  behind it; type `Popup` is not modal, never for a form (`SHOW LAYOUTS`, column Type). A full page
-  uses the app's one layout. Only the layout differs; Save and Cancel close it either way.
-- No `Url:` on a pop-up. `PopupWidth` / `PopupHeight` are optional (600 x 600) and case-sensitive.
-- When Save runs a microflow that commits and closes the pop-up, commit with `refresh`
-  (`commit $Customer refresh;`), or the list behind it shows the change only after a reload; the same
-  for a delete in a page flow (`delete $Customer refresh;`), or the grid keeps the row.
-- A form that differs for a new object (login fields only on create) cannot test `createdDate = empty`:
-  the system sets it at create. Set a Boolean such as `IsBeingCreated` in the create flow, clear it on save.
+- **Pop-up** when the form is the object's own fields in one column and fits a dialog: `Layout:
+  Atlas_Core.PopupLayout` (type `ModalPopup`; never a `Popup` layout for a form), no `Url:`. **Full page**
+  (the app's one layout) when it edits related objects too, needs tabs or a wide layout.
+- A microflow that commits and closes a pop-up commits with `refresh` (`commit $Customer refresh;`), and a
+  delete in a page flow deletes with `refresh`, or the list behind keeps the old rows.
+- A form that differs for a new object uses a Boolean set in the create flow (`IsBeingCreated`), never
+  `createdDate = empty`.
 
 ## Inputs, captions and what is shown
 
-- **A long text gets a text area**, a `textbox` is one line that scrolls sideways and loses line breaks: an attribute
-  over 500 characters or unlimited (a bare `String`), or one named like prose (Description, Notes, Comment, Reason), is edited in a `textarea`.
-- **Captions and labels are words**: `Caption: 'Due date'`, never the attribute name `DueDate`.
-- **Money and totals get a format**: on a page, bind the attribute, `ContentParams: ({1} = Total format (decimalPrecision: 2,
-  groupDigits: true))`. `formatDecimal(x, '#,##0.00')` and a non-String `{1}` are CE0117 in a page's text (fine in a microflow).
-- **A widget nobody can see proves nothing.** No `Visible: false` widgets on a page, and no test reads
-  data through one; show it, or drop it and check the data in the test.
-- **A button that sets one status disappears once the object has it** (Send sets Sent, Finish sets
-  Finished): `set (Visible: $Invoice/Status != Sales.InvoiceStatus.Sent) on InvoiceDetail_SendButton`
-  in `alter page`, the same `Visible:` in the create script, and the flow checks the status too.
-  "Disabled" in the request: keep it visible, `DynamicClasses: if $currentObject/Status =
-  Sales.InvoiceStatus.Sent then 'disabled' else ''` (Atlas `.btn.disabled` stops the click; the flow refuses too).
-- **An alert, card or well style goes on a container**, the text inside it: on a `dynamictext` the
-  class lands on an inline span, so the box lies over the line below. A `badge` stays on the text.
-
-```sql
-container OrderDetail_CancelNoticeBox (Class: 'alert alert-danger',
-  Visible: $Order/Status = Sales.OrderStatus.Cancelled,
-  DesignProperties: ('Spacing': ('margin-bottom': 'M'))) {
-  dynamictext OrderDetail_CancelNoticeText (Content: 'This order was cancelled.')
-}
-```
+- **A long text gets a `textarea`**: over 500 characters, unlimited, or named like prose (Description, Notes).
+- **Captions and labels are words**: `Caption: 'Due date'`, never `DueDate`.
+- **Money and totals get a format**: `ContentParams: ({1} = Total format (decimalPrecision: 2, groupDigits:
+  true))`; `formatDecimal` and a non-String `{1}` in a page's text are CE0117.
+- **No `Visible: false` widgets**, and no test reads data through one.
+- **A button that sets one status disappears once the object has it**: `Visible: $Invoice/Status !=
+  Sales.InvoiceStatus.Sent`; "disabled" in the request: visible, with `DynamicClasses: ... 'disabled'`.
+- **An alert, card or well style goes on a `container`** around the text, never on a `dynamictext`.
 
 ## Grids
 
-- **A grid filters itself.** When a grid is filtered, use its own filter widgets (`textfilter`,
-  `numberfilter`, `datefilter`, `dropdownfilter`), never text boxes and checkboxes over a helper
-  entity. When a grid's rows grow with use (most overview and detail grids), give each attribute
-  column a filter. A column with a filter keeps its `Attribute:`, or the filter shows "Unable to get
-  filter store". When the request asks for a filter bar above the table, put the same widgets in the
-  grid's `controlbar`, each linked to its column; filters in one bar combine with AND.
-- **Buttons that change a grid's rows go in its header** (New, Delete selected, Mark paid): the
-  grid's `controlbar`. It is not row-scoped: pass the grid's selection or a page parameter;
-  `$currentObject` does not resolve there (CE0117). A button for one row stays in that row.
-- **A DateTime column shows the time when a form edits the time.** Data grid 2 shows a DateTime as a
-  date only, so 10:00-11:00 reads as two equal dates. Show it through a dynamic text, with the
-  `$currentObject/` path (a bare attribute is CE0117).
-
-```sql
-datagrid OrderOverview_OrdersGrid (DataSource: database from Sales.Order, Selection: single) {
-  controlbar {
-    textfilter OrderOverview_SearchFilter (attrchoice: linked, attributes: [Sales.Order.Number], DesignProperties: ('Spacing': ('margin-bottom': 'S')))
-    actionbutton OrderOverview_NewOrderButton (Caption: 'New order', Action: call microflow Sales.ACT_Order_New, ButtonStyle: Primary,
-      Icon: 'Atlas_Core.Atlas_Filled.add', DesignProperties: ('Spacing': ('margin-right': 'S', 'margin-bottom': 'S')))
-    actionbutton OrderOverview_MarkPaidButton (Caption: 'Mark paid', Action: call microflow Sales.ACT_Order_MarkPaid(Order = $OrderOverview_OrdersGrid),
-      Icon: 'Atlas_Core.Atlas_Filled.checkmark', DesignProperties: ('Spacing': ('margin-bottom': 'S')))
-    dropdownfilter OrderOverview_StatusFilter (attrchoice: linked, attributes: [Sales.Order.Status], multiSelect: true)
-  }
-  column (Attribute: Number, Caption: 'Number') { textfilter OrderOverview_NumberFilter }
-  column (Attribute: Status, Caption: 'Status')
-  column (Attribute: Order_Customer/Name, Caption: 'Customer')
-  column (Attribute: DeliverAt, Caption: 'Delivery', ShowContentAs: dynamicText, DynamicText: '{1}',
-    DynamicTextParams: ({1} = formatDateTime($currentObject/DeliverAt, 'd MMM yyyy, HH:mm'))) { datefilter OrderOverview_DeliverAtFilter }
-}
-```
+- **A grid filters itself**: its own `textfilter`, `numberfilter`, `datefilter`, `dropdownfilter`, one per
+  attribute column of a grid whose rows grow; a filtered column keeps its `Attribute:`. A filter bar above
+  the table goes in the grid's `controlbar`, each filter linked to its column.
+- **Buttons that change a grid's rows go in its `controlbar`**; pass the grid's selection, never
+  `$currentObject` (CE0117). A button for one row stays in that row.
+- **Only the old Data grid comes with New, Edit and Delete buttons.** A legacy grid (`-- Forms$DataGrid`
+  in DESCRIBE) has them in its control bar; a Data grid 2 (every `datagrid` you write) has none. Add each
+  to its `controlbar`: a microflow (`ACT_Order_New`, `ACT_Order_EditSelected(Order = $OrderOverview_OrdersGrid)`)
+  or a page action (`create object Sales.Order then show page Sales.Order_NewEdit`).
+- **A DateTime column whose time matters** shows it through a dynamic text with `formatDateTime($currentObject/...)`.
 
 ## Lists, totals and tabs
 
-- **A list item with buttons is one row that does not wrap**: texts in a box on the left, buttons in one
-  on the right. A text with `RenderMode: Paragraph` or `H4`-`H6` starts its own line: no margins needed.
-
-```sql
-listview MyJobs_JobsList (DataSource: database from Field.RepairJob) {
-  container MyJobs_JobsCardBox (DesignProperties: ('Flex container': 'Horizontal (row)',
-      'Align items X': 'Space between (only for horizontal containers)', 'Align items Y': 'Center',
-      'Disable row wrap': ON, 'Spacing': ('padding': 'M'))) {
-    container MyJobs_JobsInfoBox {
-      dynamictext MyJobs_NumberText (Content: '{1}', RenderMode: H4, ContentParams: ({1} = Number))
-      dynamictext MyJobs_StatusText (Content: 'Status {1}', RenderMode: Paragraph, ContentParams: ({1} = Status))
-    }
-    container MyJobs_JobsActionsBox {
-      actionbutton MyJobs_OpenButton (Caption: 'Open', Action: show page Field.Job_Detail(Job = $currentObject),
-        Icon: 'Atlas_Core.Atlas_Filled.view')
-    }
-  }
-}
-```
-
+- **A list item with buttons is one row that does not wrap**: texts in a box on the left, buttons in one on
+  the right (a horizontal flex container, space between, row wrap off).
 - **Totals are tiles.** A view that always holds one row (totals, no group by) is shown as tiles, not
   a list: a data view fed by a microflow, one `card` container a figure, in grid columns.
-- **Stacked lists go in tabs.** Two or more lists (data grid, list view, gallery) one under another on
-  a page go in one `tabcontainer`: one list a `tabpage`, the heading that stood over it as its
-  `Caption:`. Not stacked: lists side by side in columns of one row, or a list already in a tab page. Two lists used
-  at once (pick from one, fill the other) go side by side instead. On a phone or tablet page, an
-  object's form with a list of its related objects under it goes in tabs too, the object's tab first.
-  The widgets keep their names; a test clicks the tab (`.mx-name-<tab>`) before it reads its list.
-- **A chart fits one screen.** Every chart (`barchart`, `columnchart`, `linechart`, `areachart`, `piechart`
-  ...) gets `heightUnit: 'pixels', height: 360` (300-450) and `widthUnit: 'percentage', width: 100`, never
-  the default: its height is a share of the width, taller than the screen on a wide window. A chart of
-  the last N months, weeks or days has N bars, empty periods too (a group-by view drops them), labelled
-  with text (a number, date or `'yyyy-MM'` label draws a date axis): N non-persistent rows built in the
-  data-source microflow, oldest first, 0 when empty, labelled `formatDateTime($Start, 'MMM yyyy')`.
-
-```sql
-layoutgrid CustomerDetail_PageLayout { row { column (DesktopWidth: 12) {
-  tabcontainer CustomerDetail_ListsTabs {
-    tabpage CustomerDetail_OrdersTab (Caption: 'Orders') {
-      datagrid CustomerDetail_OrdersGrid (DataSource: database from Sales.Order where [Sales.Order_Customer = $Customer]) { column (Attribute: Number, Caption: 'Number') }
-    }
-    tabpage CustomerDetail_InvoicesTab (Caption: 'Invoices') {
-      datagrid CustomerDetail_InvoicesGrid (DataSource: database from Sales.Invoice where [Sales.Invoice_Customer = $Customer]) { column (Attribute: Number, Caption: 'Number') }
-    }
-  }
-  barchart CustomerDetail_MonthsChart (widthUnit: 'percentage', width: 100, heightUnit: 'pixels', height: 360) {
-    series CustomerDetail_MonthsSeries (dataSet: 'static', DataSource: database from Sales.MonthTotal, staticXAttribute: Label, staticYAttribute: Total, staticName: 'Revenue')
-  }
-} } }
-```
+- **A list that must change after an action is sourced from the database or an association**, which
+  refreshes; a microflow source runs only when the page opens, and its list keeps rows a button has deleted.
+- **Stacked lists go in tabs**: two or more lists one under another go in one `tabcontainer`, one list a
+  `tabpage` captioned with its heading. Lists used together (pick from one, fill the other) go side by side.
+- **A chart fits one screen**: `heightUnit: 'pixels', height: 360` and `widthUnit: 'percentage', width: 100`;
+  a chart of the last N months has N bars, empty ones too, labelled with text.
 
 ## Buttons have icons
 
-When you add an `actionbutton` or `linkbutton`, give it an icon from `Atlas_Core.Atlas_Filled` that
-shows what it does (`Icon: 'Atlas_Core.Atlas_Filled.floppy-disk'`):
+Every `actionbutton` and `linkbutton` gets an icon from `Atlas_Core.Atlas_Filled` (`Icon: 'Atlas_Core.Atlas_Filled.floppy-disk'`):
 
 | The button | Icon |
 |---|---|
@@ -248,36 +113,28 @@ Anything else: `DESCRIBE ICON COLLECTION Atlas_Core.Atlas_Filled` lists the name
 
 ## Back, top left, on a page another page opens
 
-When a page is opened from another page or a microflow (`show page`), its first widget is a **Back**
-button, top left above the heading, or a detail page reached from a list is a dead end:
-`actionbutton X_BackButton (Caption: 'Back', Action: close page, Icon: 'Atlas_Core.Atlas_Filled.chevron-left')`.
-`close page` returns to wherever the user came from; never a `show page` back to a fixed page. A menu
-or home page needs none, even when a flow shows it again; a pop-up closes with its X. When users sign
-in, Back shares the top row with who is signed in: [reference/signed-in-user.md](reference/signed-in-user.md).
+A page opened from another page or a microflow starts with a **Back** button, top left above the heading:
+`actionbutton X_BackButton (Caption: 'Back', Action: close page, Icon: 'Atlas_Core.Atlas_Filled.chevron-left')`,
+never a `show page` back to a fixed page. Menu and home pages need none; a pop-up closes with its X.
 
 ## When users sign in: menu and signed-in user
 
-- **The menu** is the navigation profile's own, on the app's one layout: one menu for every role
-  (Mendix hides what a role cannot open), grouped under sub-menus (Administration, business areas), an
-  icon per item, different icons for what one role sees, every role's home page in it, Users for
-  administrators, My account for everyone, Log out last. Never a row of buttons built into a layout. Every role that signs in includes `Administration.User`, and
-  a role holds `Administration.Administrator`. When the app has sign-in, administrators start on a
-  page of the app's own module. How, with the MDL: [reference/menu.md](reference/menu.md); read it
-  before writing or changing the menu.
-- **Who is signed in**, top right of every page (the login page and pop-ups aside, even when the request
-  says every page), clicking through to My account: the entity, data-source microflow, snippet and top row
-  are in [reference/signed-in-user.md](reference/signed-in-user.md); read it before the first page.
+- **The menu** is the navigation profile's own, on the app's one layout: one menu for every role, grouped
+  under sub-menus, an icon per item, every role's home page in it, Users for administrators, My account for
+  everyone, Log out last. Never a row of buttons built into a layout. Every role that signs in includes
+  `Administration.User`, a role holds `Administration.Administrator`, and administrators start on a page of
+  the app's own module. Read [reference/menu.md](reference/menu.md) before writing or changing the menu.
+- **Who is signed in**, top right of every page (the login page and pop-ups aside), clicking through to My
+  account, sharing the top row with Back: read [reference/signed-in-user.md](reference/signed-in-user.md) before the first page.
 
 ## The app starts every time
 
-When the app has an after-startup microflow (a seed), it returns true on every path: false stops the
-app, so a seed that returns false once its rows exist fails every restart after the first.
+An after-startup microflow (a seed) returns true on every path: false stops the app.
 
 ## Phone and offline
 
-When the app has a phone, tablet or offline profile, read mxcli's `manage-navigation` (profiles, sync,
-progressive web app); web phone pages list items as list-view cards, not a grid, under a one-row top bar.
-A native app (the NativePhone profile) follows the `native-mobile` skill.
+A phone, tablet or offline profile: read mxcli's `manage-navigation`; web phone pages list items as
+list-view cards under a one-row top bar. A native app follows the `native-mobile` skill.
 
 ## Fixing an existing page
 

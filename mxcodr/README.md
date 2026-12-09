@@ -1,6 +1,6 @@
 # mx-codr harness (v2, skills only)
 
-Bundle **2026.12.01.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34.0** (`PIN`). The design is
+Bundle **2026.12.04.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.35.0** (`PIN`). The design is
 `docs/plans/open/plan-harness-v2-skills-only.md` (owner decision 2026-10-31: the gate goes).
 
 - Live mode (2026-11-05, same bundle 2026.11.05.2, nothing changes for file mode): the Studio Pro extension
@@ -10,6 +10,145 @@ Bundle **2026.12.01.1** (`overlay/lib/mx.mjs`, `BUNDLE`), pinned to mxcli **0.34
   (the release digests of the pinned mxcli, which the extension's setup checks its download against). A file-mode install
   writes byte for byte what it did: 321 files over 12 agent and coverage combinations (rule files, skills, test kit, film recorder, coverage check; re-measured for stage 4, and again for stage 4c's films) compared with the committed
   bundle, 0 differ. See *Live mode* below.
+- Not yet released (2026-12-09, live.187; no `BUNDLE` change): SEC004-SEC008 (guest access, strict mode, personal
+  data) join SEC010-SEC013 as the lint rules the agent fixes. `templates/live.md`'s lint bullet names them;
+  `app-security` (SKILL.md and `reference/roles-and-rules.md`, so file mode too) says the one exception: guest access
+  on (SEC004) stays when the request itself needs visitors who are not signed in, with one line per rule in the report;
+  the guest role never reads personal data or a whole entity (SEC007, an XPath limits it to the public rows); other
+  roles read personal data only of their own rows unless the request says the role sees everyone's, such as an
+  administrator (SEC008 fires for an admin role too, measured on mxcli 0.35.0). Test: `test/live.test.mjs`.
+  `test/own-model.test.mjs` and `test/parity.test.mjs` fail on the new text until `BEFORE_COMMIT` and `REF_COMMIT` move.
+- Not yet released (2026-12-09, live.185; no `BUNDLE` change): live mode only. `templates/live.md`'s exec bullet
+  opens with the extension's new dry run: `exec runs the whole script on a copy first: a refusal there sends nothing
+  (all are listed; fix, run all again).`, and "those before it are in Studio Pro: fix the failing one, run it and the
+  rest in a new script" replaces "run only it and the ones after it" (true now only for a stop in Studio Pro itself).
+  Test: `test/live.test.mjs`. `test/own-model.test.mjs` and `test/parity.test.mjs` fail on the new text until
+  `BEFORE_COMMIT` and `REF_COMMIT` move.
+- Not yet released (2026-12-09, live.183; no `BUNDLE` change): live mode only. `templates/live.md` gains one bullet:
+  findings of `./mxcli lint`, `./mxcli report` and `./mxcodr-live quality` are the person's call (listed in the closing
+  summary, never fixed unasked), replacing mxcli's "The gates, in order" and "Finishing a change" for lint and report;
+  the rules a project skill names (SEC010-SEC013, ARCH001, CONV008, MXC001), refusals, `problems` errors and failing
+  tests stay the agent's. `module-structure/reference/starting-and-checklist.md` names ARCH001 and CONV008 instead of
+  "lint clean for the module". `module-structure`'s "Dependencies between modules" (SKILL.md, `reference/boundaries-and-cleanup.md`)
+  becomes "Which module may use which": modules use each other's documents freely, nothing is declared (a model
+  looked for syntax to declare one). Test: `test/live.test.mjs`. `test/own-model.test.mjs` and `test/parity.test.mjs` fail
+  on the new text until `BEFORE_COMMIT` and `REF_COMMIT` move.
+- Not yet released (2026-12-08, package build 1.182.184; no `BUNDLE` change): **Own model**, an opt-in switch for a
+  model whose weights know MDL syntax (the LoRA Qwen3.8-27B ran about 20 `./mxcli syntax` look-ups before writing
+  because the texts said so). Off, the default, installs byte for byte what it did (`test/own-model.test.mjs` compares
+  every rule file, `AGENTS.md` block and deny message with commit 74050f71; since live.183 with dcd4282f, whose
+  live rule and module-structure text changed on purpose, so it now checks only that off writes what that commit wrote). On: `lib/ownmodel.mjs` rewords
+  `templates/mxcodr.md`'s "Before you write the plan and before `./mxcli syntax`, read" to "... and before you write
+  MDL, read" and appends `templates/own-model.md` (write MDL from what you know, check it, `./mxcli syntax <topic>` only
+  after a failed check or for a construct not used yet, never mxcli's skills to recall syntax; it wins over mxcli's
+  "before any skill" row and its skills' "Find it fast" line, which `mxcli init` owns). The skill gate asks for the same
+  skills; its deny message drops "before `./mxcli syntax`" when `.mxcodr/installed.json` says `ownModel: true`
+  (`lib/skill-gate/common.mjs`). `ruleText`/`writeRules` take `ownModel`; file mode: `install.sh --own-model` /
+  `--no-own-model`, kept by a reinstall. The Studio Pro extension: Rules > Agent behaviour, `./mxcodr-live rules
+  own-model on|off`, `MXCODR_OWN_MODEL=1` at setup (its README, "Own model"). `test/parity.test.mjs`'s three parity
+  tests fail on the gate's new exports and copied text until `REF_COMMIT` moves.
+- Not yet released (2026-12-05, live.180; no `BUNDLE` change): the starter test kit only (no rule or skill text).
+  `oql()` adds a sentence to an OQL error "Can't find attribute with name 'createdDate'" (or changedDate, owner,
+  changedBy): the entity stores it only with its system attribute on (`autocreateddate`, ...); query by the object's id
+  or add the attribute (seen in four Qwen 4 sessions). New helper `openMenuItem(page, caption, {until, timeout})`, its
+  doc comment in `tests/mx.ts`: clicks the menu item with that caption a person can click (centre in the window and
+  the element the pointer hits there), not Atlas's off-canvas sidebar copy that Playwright calls visible (SheetMmJ),
+  then settles as `clickAndSettle`. `overlay/lib/kit-shipped.json` regenerated. Tests: `test/kit-menu-oql.test.mjs`
+  (fails without the change), `test/test-kit.test.mjs` lists the export. `test/parity.test.mjs`'s two installer tests
+  go red on the kit's new text until `REF_COMMIT` moves.
+- Not yet released (2026-12-05, live.178; no `BUNDLE` change): `overlay/` and its tests are live.174's again (the
+  second slimming below): the live rule 20.4k, all twelve skills slimmed with detail in `reference/`. Measured: live.174
+  thinks on 8 of the first 12 turns with Qwen 4; only live.175's concise rule stopped thinking.
+- Not yet released (2026-12-05, live.177; no `BUNDLE` change): `templates/tests/mx-impl.ts`: a refused sign-in with
+  no session alive also names project security Off as a cause (no demo users exist then); `test/test-kit.test.mjs`
+  pins it.
+- Not yet released (2026-12-05, rollback; no `BUNDLE` change): the two slimming steps below (second slimming and
+  concise skills) are rolled back. `overlay/` and `test/` are again the `pre-slim2-2026-12-04` texts (live.173: the
+  live rule 20.8k, the five convention skills halved, the other seven unchanged). Reason: on live.175, Qwen 4 35B-A3B in
+  Pi stopped thinking (0 thinking blocks in 330 turns, against 160 in 201 on live.173, with the same server, model and
+  settings, re-checked on live.173 the same morning), skipped the requirements questions and the plan, and looped on
+  one parse error. Which cut causes it is not yet found; the two entries below stay as the record of what was tried.
+- Not yet released (2026-12-05, concise skills; no `BUNDLE` change yet; tag `pre-concise-2026-12-05` is the state
+  before): the reviewed proposal in `docs/plans/open/concise-skills/` applied. Each `SKILL.md` and
+  `templates/live.md` says the same rules in fewer words (frontmatter byte for byte the same); what was cut is a
+  reason, a description, a duplicate of a text read in the same situation, or a line `./mxcodr-live help` or the
+  command's output already prints, each listed in the proposal's rule inventory. Sizes as installed in Studio Pro: the
+  live rule 20,355 -> 16,115 characters, always loaded (with `mxcodr.md`) 26,998 -> 22,758, all twelve skills 80,465 ->
+  70,317 (file mode 78,222 -> 68,698); `durable-tests` 13.1k -> 10.2k, `native-mobile` 6.1k -> 4.9k, `film-tests`
+  4.9k -> 4.0k, `app-docs` 6.9k -> 5.7k. Moved verbatim to `reference/`: `native-mobile/reference/build-errors.md`
+  (new: the build-error table; its NanoflowCommons live edit moved with it), and the sentences the inventory names into
+  `film-tests/reference/what-a-film-shows.md` (with a live edit for its `npx playwright test`) and
+  `requirements-interview/reference/recording.md`. One deviation from the proposal (its risk R7): the `mx` bullet of
+  the live rule keeps today's wording (never `mx` by a path under `~/.mxcli/mxbuild/` or a glob of it), not "Never
+  call `mx`". `lib/live.mjs`: `SKILL_EDITS` for `durable-tests`, `files-and-images`, `film-tests` and `native-mobile`
+  follow the new texts (every edit still applies). Tests reworded or repointed in 31 tests (one bound widened: the
+  `mendix-studio-pro` clause now sits in the 5-line exec bullet, so `live.test.mjs` allows 5 lines, was 2):
+  `live.test.mjs` (16), `marketplace-check.test.mjs` (6), `skills-clean.test.mjs` (3), `app-docs.test.mjs` (2), `brain.test.mjs`,
+  `kit-openpage.test.mjs`, `test-kit.test.mjs` and the extension's `setup-agents.test.mjs` (1 each); a pin on a text
+  that moved is asserted where it went: what the rule now leaves to the help is pinned in the translator's `test/help-live-rule.test.mjs` (7 more help lines), the empty-database hint's
+  words in `test/tests-runtime.test.mjs`.
+- Not yet released (2026-12-04, second slimming; no `BUNDLE` change yet; tag `pre-slim2-2026-12-04` is the state
+  before): after the first slimming took the Qwen 4 35B run from 39 to 24 minutes, every skill gets its shape. Each
+  `SKILL.md` keeps its frontmatter byte for byte, the hard rules and the shortest example per rule; every line it had
+  is in its `SKILL.md` or `reference/` (checked line by line against the tag, file and live install). `app-docs`
+  15.1k -> 6.9k characters (new `reference/{gather,sections,drawings,comments}.md`), `files-and-images` 9.9k -> 6.5k
+  (`reference/documents.md`: the document grid and the PDF), `native-mobile` 8.3k -> 6.2k
+  (`reference/{pages-example,testing}.md`), `reuse-and-snippets` 7.5k -> 3.3k
+  (`reference/{microflows-and-pages,snippets-and-checks}.md`), `film-tests` 5.1k -> 4.3k
+  (`reference/what-a-film-shows.md`), `requirements-interview` 9.4k -> 8.6k (`reference/recording.md`),
+  `module-structure` 7.2k -> 6.0k (`reference/starting-and-checklist.md`), `naming-and-captions` 6.8k -> 6.1k (the
+  checklist at the end of `reference/decisions-and-flows.md`), `durable-tests` 12.3k -> 12.1k (live 14.2k -> 13.1k:
+  live mode's demo-password steps at the end of `reference/running-the-app.md`, the never-rules stay in `SKILL.md`); `java-action-docs`,
+  `app-security` and `spacing-and-layout` unchanged. All twelve 99.8k -> 78.2k (live 102.9k -> 80.5k). Live edits
+  moved with their text (`lib/live.mjs`: the fingerprint step on `app-docs/reference/gather.md`, the restart sentence
+  and the MyFirstModule checklist line on `module-structure/reference/starting-and-checklist.md`; a new pair for the
+  short restart sentence left in `module-structure/SKILL.md`; the demo-password steps on
+  `durable-tests/reference/running-the-app.md`, a short never-rules line with a pointer for `durable-tests/SKILL.md`). `templates/live.md` 20.8k -> 20.4k: what
+  `./mxcodr-live --help` says (tests affected's smoke tests, `--do` in Ask mode, quality's formula, `app run`'s
+  refusals and exit codes, `tests status` and `clear`); every never, ask and permission sentence stays; the
+  translator's `test/help-live-rule.test.mjs` pins those help lines. Tests repointed (never weakened):
+  `test/app-docs.test.mjs` (reference files), `test/marketplace-check.test.mjs` (the checklist line),
+  `test/live.test.mjs` (two live-rule pins now on the help; the live password steps read from the reference file).
+- Not yet released (2026-12-04, no `BUNDLE` change yet; tag `pre-slim-skills-2026-12-04` is the state before): the five
+  convention skills are slimmed for small local models (Qwen 4 35B in Pi read them whole and then made syntax errors).
+  `durable-tests` 19.2k -> 12.3k characters (live 21.3k -> 14.2k), `spacing-and-layout` 18.9k -> 9.2k,
+  `module-structure` 13.5k -> 7.2k (live 15.1k -> 7.3k), `naming-and-captions` 14.6k -> 6.8k, `app-security`
+  12.8k -> 6.2k. Each `SKILL.md` keeps its frontmatter, the hard rules and the shortest example per rule; every cut
+  section is in the skill's `reference/` verbatim (new: `durable-tests/reference/{running-the-app,journey-test,
+  what-to-test,honest-suite}.md`, `spacing-and-layout/reference/{structure-and-forms,grids-and-lists}.md`,
+  `module-structure/reference/{modules-and-folders,boundaries-and-cleanup,my-first-module}.md`,
+  `naming-and-captions/reference/{captions-and-names,decisions-and-flows}.md`,
+  `app-security/reference/{roles-and-rules,secrets-and-proof}.md`). Live edits that followed the text moved with it
+  (`lib/live.mjs`: the boot, CE0463 and session-limit edits on `durable-tests/reference/running-the-app.md`, the
+  MyFirstModule steps on `module-structure/reference/my-first-module.md`; a new pair for each skill's short pointer).
+  `templates/live.md` 22.9k -> 20.8k: what `./mxcodr-live help` prints (subcommand lists, flags, exit codes, where
+  a run happens) is left to it; every never, ask and permission sentence stays. `test/live.test.mjs` reads the
+  MyFirstModule steps from the reference file.
+- 2026.12.04.1 (2026-12-04, extension live.165): pinned to mxcli **0.35.0** (`PIN`, and the six `PIN_SHA256`
+  digests: each asset downloaded once and checked against GitHub's published digest). Measured 2026-12-04 with the
+  darwin-arm64 binary on scratch copies of three test apps (the 11.16 base app of the eval runs, an 11.12.1 B2B app
+  built by an agent, the 11.16 CarFleet copy), each command on its own copy per release, beside 0.34.0: the bundle's 37 MDL
+  blocks check exactly as on 0.34.0 (20 pass and 17 fail without a project, the same text; with `-p --references` the
+  same verdicts and messages, but 36 of them stop at reference errors there, so 0.35's new type checks did not reach
+  them); `lint --format json` gives the same findings on all three apps (9, 400 and 88) and `report --no-mx-check`'s
+  JSON the same keys, categories and scores; lint and report take the same time, exec of one entity 0.18 -> 0.14 s; `mxcli test --local --junit`
+  writes the same JUnit for a passing, a failing and a throwing test; every subcommand's `--help` we use is unchanged
+  (only `marketplace package`, `git merge` and `layout flows` changed, none used here). Lint: no new rule, none
+  removed (67 listed on both); CONV012 (info) now also reports a decision captioned with its whole condition when that
+  is compound (and/or) or longer than 40 characters, which is what mxcli writes for an `if` with no `@caption`;
+  `check` reports the same as MDL-CAPTION01 (info), and exec prints "N info note not shown". Kept on at info: it
+  says what `naming-and-captions` asks for, and mx-codr's MXC001 skips such captions, so nothing is reported twice.
+  `skills/naming-and-captions`: the CONV012 sentence said lint catches every uncaptioned decision; it now says what
+  CONV012 and check's info note report (measured: empty, compound and long captions yes, a short single test no;
+  no card code in the skill, as `skills-clean.test.mjs` requires). 0.35's
+  three breaking changes (an association bound with `Attribute:` is refused, MDL-WIDGET57; a page `title` takes no
+  `Content:`, MDL-WIDGET52; an error handler ending in a one-sided `if` no longer loops back) touch no skill, template
+  or example here, but an app's own older scripts can: of 29 agent-written scripts in the B2B and CarFleet copies,
+  checked against their own app, one changes verdict (CarFleet's combo box in association mode written `Attribute:`,
+  now refused; `describe` prints `Association:`). A layout-grid column with no `DesktopWidth` is now written with the
+  share of 12 the row leaves (two bare columns: 6 each, was 1). `init --sync-skills` refreshes 12 skill files, no new
+  skill. Not measured: a Windows
+  install, Mendix 11.17, `docker check`.
 - 2026.12.01.1 (2026-12-01, extension live.157): **Marketplace widgets in live mode**. `./mxcodr-live marketplace
   install` refused a widget ("live mode installs modules only"), so an agent had the person drag one in. It now takes a
   new Marketplace widget through the mx-codr host (the host fetches and checks the package, writes it into `widgets/`,
@@ -906,7 +1045,9 @@ has read the project skill for it whole; no verdict, no other refusals.
   the keep-tests rule (or those 7 lines first, when every skill in that section is switched off). The `AGENTS.md` block is written only for Codex, opencode or Pi.
 - **The skills** (`overlay/skills/`, the list in `overlay/lib/skills.mjs`):
   - `durable-tests`: what deserves a test, on the kit, one worker, the whole suite shuffled at the end;
-    `reference/mendix-dom.md`, how Mendix renders for tests
+    `reference/mendix-dom.md`, how Mendix renders for tests; since 2026-12-04 the detail of the other sections in
+    `reference/` (running the app, the journey test, what to test, an honest suite); the other four convention
+    skills below likewise keep their rules in `SKILL.md` and the rest in `reference/`
   - `app-security`: Production security, roles, demo users, row isolation, refusals proven by attempt
   - `spacing-and-layout`: Atlas spacing, one layout, menu per role, Back, signed-in user, icons,
     stacked lists in tabs, totals as tiles, charts 360 px high
@@ -976,7 +1117,7 @@ has read the project skill for it whole; no verdict, no other refusals.
   change the look later), `bin/mxcli` when mxcli had to be downloaded, and `install.log` (the paths a new app
   replaced or kept, when it found any).
 
-All of these survive `./mxcli init --all-tools` and `./mxcli init --sync-skills` (mxcli 0.34.0 rewrites
+All of these survive `./mxcli init --all-tools` and `./mxcli init --sync-skills` (mxcli 0.35.0 rewrites
 `settings.json`, `.cursorrules`, `opencode.json` and the inside of its own markers, none of which we touch).
 `mxcli init` regenerates an `AGENTS.md` without its markers whole, so when the file is absent or has none the
 installer writes mxcli's empty markers first and our block after them; `--sync-skills` then fills the section.
@@ -1000,7 +1141,7 @@ in step 2, no theme question without a terminal or with `--yes`. On Windows, run
    `%LOCALAPPDATA%\Programs\Mendix`); none: it stops and lists what is installed, and never installs one.
    There `mxcli new` skips its first build, and a per-user Studio Pro (which mxcli cannot see) creates the app with
    its own `mx.exe create-project`, then `mxcli init`. `--no-app` stops here instead, writing nothing.
-1. **mxcli**: a found mxcli 0.34.0 (the recorded one, PATH, the app's `./mxcli`), else a download into
+1. **mxcli**: a found mxcli 0.35.0 (the recorded one, PATH, the app's `./mxcli`), else a download into
    `.mxcodr/bin/`. `./mxcli` becomes that binary when it is an earlier bundle's shim, a link to nowhere, or a
    binary that does not run here (`mxcli new` on macOS can leave a Linux one); someone else's wrapper stays.
 2. **Database**: `--db`, else the last install's, else postgres when port 5432 answers, else hsqldb.
@@ -1090,8 +1231,9 @@ live mode changes in the texts (`overlay/lib/live.mjs`):
   `./mxcodr-live tests affected` (tests whose own source, or their file's shared code or helpers, changed since they
   last ran, whether committed or not; never-run and failed tests first; tests whose model documents changed since
   they last ran), ending with its own run's line `affected: N run, N passed, 0 failed (M not selected)`; while
-  working the agent runs only the test it works on (`./mxcodr-live tests run <file>:<line>` or `--grep`), and
-  nothing broader once `tests affected` is green unless the person asks. Both deploy a model saved after the last
+  working the agent runs only the test it works on (`./mxcodr-live tests run <file>:<line>` or `--grep`), a new
+  spec file or several new or changed tests once with `tests affected` (one test app for all of them) and then
+  only its failed tests, and nothing broader once `tests affected` is green unless the person asks. Both deploy a model saved after the last
   deploy first (`deployment/model/model.mdp` older than the `.mpr`/`mprcontents/`: one `app run`, nothing runs
   when it fails), stop a run of chosen tests after 2 failures, and list each failed test with its error lines,
   screenshot and error context. A page that only got new widgets (ALTER PAGE INSERT) runs the tests that name

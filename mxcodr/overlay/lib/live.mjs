@@ -47,25 +47,34 @@ export const SKILL_EDITS = {
     // while working: only the test being worked on, never whole files (a test app, 2026-11-06: after a green
     // tests affected, `npx playwright test game.spec.ts settings.spec.ts` ran 20 tests, 62 s, unasked)
     ['Run one spec file while you work on it (`npx playwright test orders.spec.ts` in `tests/`). ',
-      'While you work on a test, run only that test (`./mxcodr-live tests run orders.spec.ts:42`, or `--grep \'<its title>\'`):\nit deploys a changed model first and lists each failure with its error and screenshot. Never a whole spec file or\nseveral; once `./mxcodr-live tests affected` is green, run nothing broader unless the person asks. '],
+      'While you work on a test, run only that test (`./mxcodr-live tests run orders.spec.ts:42`, or `--grep \'<its title>\'`):\nit deploys a changed model first and lists each failure with its error and screenshot. Never a whole spec file or\nseveral, except that a new spec file, or several new or changed tests, runs once with `./mxcodr-live tests affected`\n(one test app for all of them), then only its failed tests, one at a time; once\n`./mxcodr-live tests affected` is green, run nothing broader unless the person asks. '],
+    // Studio Pro runs the app (the boot itself is in reference/running-the-app.md)
+    ['2. Boot the app (`./mxcli run --local`); after each change, apply it and wait as `reference/running-the-app.md`\n   says (never `sleep`).',
+      '2. Studio Pro runs the app (`./mxcodr-live app run`; never `./mxcli run`); after each change, apply it and\n   wait as `reference/running-the-app.md` says (never `sleep`).'],
     ['4. Right after the first whole green run, the finishing steps above.', '4. Right after the first green `./mxcodr-live tests affected`, the finishing steps above.'],
     ['**After the second\nspec file is green, run the whole suite once, and again after every third file**: leaks, coupling between\ntests and order dependence show only across files',
       '**After the second\nspec file is green, run `./mxcodr-live tests affected`, and again after every third file**: leaks and coupling\nbetween tests show only across files'],
     ['checking each\n   script with `./mxcli check` before `exec`, and `./mxcli docker check -p App.mpr` once it compiles.',
       'checking each\n   script with `./mxcodr-live check` before `./mxcodr-live exec`, and `./mxcodr-live app status` (the model\'s errors, as Studio Pro counts them) once it compiles.'],
-    ['2. Boot it: `./mxcli run --local` (`./mxcli run status`, `./mxcli run stop`). After a change,\n   `./mxcli exec x.mdl -p App.mpr && ./mxcli run wait -p App.mpr` returns when the change is applied\n   (exit 0) or the build failed (exit 1); entity and association changes make it restart the runtime\n   itself. No `sleep` after it, and none after `./mxcli run restart -p App.mpr` either: `./mxcli run wait\n   -p App.mpr` after it is enough.',
-      '2. Studio Pro runs the app: `./mxcodr-live app run` starts it, and after a change updates it in place or\n   restarts it; it returns when the app answers (exit 0) or the deploy failed (exit 1). `./mxcodr-live app\n   status` prints whether it runs, its URL and the model\'s errors; `./mxcodr-live app restart` stops and runs\n   it again. No `sleep` after them. Never `./mxcli run`: a second runtime collides with Studio Pro\'s on port\n   8080. Put the URL `app status` prints into `tests/.env` as `APP_URL`.'],
-    ['   Since mxcli 0.29 `docker check` checks the project as stored: a CE0463 "stale widget definition" is fixed\n   with `./mxcli fix widgets -p App.mpr` and then checked again; never use `--update-widgets` to decide it builds.',
-      '   A CE0463 "stale widget definition" among those errors: run `./mxcodr-live fix widgets` (Studio Pro\'s own\n   Update all widgets); never `./mxcli fix widgets` (it writes the .mpr, which Studio Pro has open).'],
     ['After each\nfile\'s first green run, `./mxcli oql -p App.mpr --json "select count(s.ID) as N from System.Session as s"`\nanswers `[{"N":"0"}]`, or that file leaks a session.',
       'After each\nfile\'s first green run, `./mxcodr-live oql --json "select count(s.ID) as N from System.Session as s"`\nanswers `[{"N":"0"}]` for your own checks on Studio Pro\'s run; in `./mxcodr-live tests run` the teardown\'s `sessions left:` line\ngives the same count from the run\'s test app, or that file leaks a session.'],
     // Studio Pro has node but no npm: the extension's setup puts Playwright in tests/node_modules
     ['- Install with `npm install` in `tests/` (the kit\'s `package.json` pins `@playwright/test` 1.64.1; do not\n  install another version).',
       '- Playwright is already in `tests/node_modules`: the mx-codr extension\'s setup put it there (1.64.1, the\n  version the kit\'s `package.json` pins; Studio Pro has no npm: never install packages or run `npx`). When it\n  is missing, ask the person to press **Install Playwright** in the Tests tab, or Update mx-codr.'],
+    ['- Passwords of demo users are not in the model (`DESCRIBE DEMO USER` masks them); put them in\n  `tests/.env` as `DEMO_PASSWORD=...` (the kit reads it), never in a spec.',
+      '- Passwords of demo users are not in the model, and `tests/.env`, which holds them for the kit, is not yours:\n  never read or write it (mx-codr refuses every tool call on it). Never ask the person for a password, never print it,\n  never put it in a spec, a script or the chat. How to set one with `./mxcodr-live exec`: the end of\n  `reference/running-the-app.md`.'],
+  ],
+  // the boot, a stale widget definition and the session limit moved to a reference file (2026-12-04, slimmer skill)
+  'durable-tests/reference/running-the-app.md': [
+    ['Boot the app: `./mxcli run --local` (`./mxcli run status`, `./mxcli run stop`). After a change,\n`./mxcli exec x.mdl -p App.mpr && ./mxcli run wait -p App.mpr` returns when the change is applied\n(exit 0) or the build failed (exit 1); entity and association changes make it restart the runtime\nitself. No `sleep` after it, and none after `./mxcli run restart -p App.mpr` either: `./mxcli run wait\n-p App.mpr` after it is enough.',
+      'Studio Pro runs the app: `./mxcodr-live app run` starts it, and after a change updates it in place or\nrestarts it; it returns when the app answers (exit 0) or the deploy failed (exit 1). `./mxcodr-live app\nstatus` prints whether it runs, its URL and the model\'s errors; `./mxcodr-live app restart` stops and runs\nit again. No `sleep` after them. Never `./mxcli run`: a second runtime collides with Studio Pro\'s on port\n8080. Use the URL `app status` prints for your own browser checks; `./mxcodr-live tests` give the kit\n`APP_URL` themselves (never read or write `tests/.env`).'],
+    ['Since mxcli 0.29 `docker check` checks the project as stored: a CE0463 "stale widget definition" is fixed\nwith `./mxcli fix widgets -p App.mpr` and then checked again; never use `--update-widgets` to decide it builds.',
+      'A CE0463 "stale widget definition" among those errors: run `./mxcodr-live fix widgets` (Studio Pro\'s own\nUpdate all widgets); never `./mxcli fix widgets` (it writes the .mpr, which Studio Pro has open).'],
     ['If the limit is hit, run `./mxcli run restart -p App.mpr` and then\n`./mxcli run wait -p App.mpr`.',
       'If the limit is hit on Studio Pro\'s run, run `./mxcodr-live app restart` (`./mxcodr-live tests` starts a new test app\nfor every run).'],
+    // the password steps (2026-12-04, second slimming): SKILL.md keeps the never-rules and a pointer, the steps are here
     ['- Passwords of demo users are not in the model (`DESCRIBE DEMO USER` masks them); put them in\n  `tests/.env` as `DEMO_PASSWORD=...` (the kit reads it), never in a spec.',
-      '- Passwords of demo users are not in the model (`DESCRIBE DEMO USER` masks them). When `tests/.env` has\n  no `DEMO_PASSWORD` (an app from Studio Pro\'s New App: random passwords nobody knows), set one yourself.\n  `./mxcodr-live query "SHOW PROJECT SECURITY"` must say `Demo Users Enabled: true` and a security level\n  other than `Off` (else a sign-in reads `unknown user`: `alter project security demo users on;` and the\n  level as `app-security` says go into the same script). Then generate a random password that meets the policy (`./mxcodr-live query "SHOW PROJECT SECURITY"`), write\n  it to `tests/.env` as `DEMO_PASSWORD=...` (git ignores that file) and set it on every demo user with\n  `./mxcodr-live exec` (`create or modify demo user \'<name>\' ( Password: \'{{env:DEMO_PASSWORD}}\', Entity: ...,\n  UserRoles: (...) );`, entity and roles as `DESCRIBE DEMO USER` prints them: exec fills `{{env:NAME}}` in from\n  `tests/.env`, so the script never holds the password), then `./mxcodr-live app restart` (demo\n  users are written when the app starts). Never ask the person for a password, never print it, never put\n  it in a spec, a script or the chat.'],
+      '- Passwords of demo users are not in the model (`DESCRIBE DEMO USER` masks them), and `tests/.env`, which\n  holds them for the kit, is not yours: never read or write it (mx-codr refuses every tool call on it). An\n  app from Studio Pro\'s New App has random passwords nobody knows: set one yourself.\n  `./mxcodr-live query "SHOW PROJECT SECURITY"` must say `Demo Users Enabled: true` and a security level\n  other than `Off` (else a sign-in reads `unknown user`: `alter project security demo users on;` and the\n  level as `app-security` says go into the same script). Then set it on every demo user with\n  `./mxcodr-live exec` (`create or modify demo user \'<name>\' ( Password: \'{{env:DEMO_PASSWORD}}\', Entity: ...,\n  UserRoles: (...) );`, entity and roles as `DESCRIBE DEMO USER` prints them): exec fills `{{env:NAME}}` in from\n  `tests/.env` and, when it has no `DEMO_PASSWORD` yet, makes a random password any policy takes and keeps it\n  there (never shown; a second exec reuses it), so the script never holds it. Then `./mxcodr-live app restart` (demo\n  users are written when the app starts). Never ask the person for a password, never print it, never put\n  it in a spec, a script or the chat.'],
   ],
   'files-and-images/SKILL.md': [
     ['**A new app does not have the File Uploader. Install it yourself, now** -- headless, about a\nminute, before the first upload page',
@@ -88,8 +97,21 @@ export const SKILL_EDITS = {
       'start it with\n  `./mxcodr-live app run` (Studio Pro\'s run; `./mxcodr-live app status` prints its URL),\n  then film.'],
   ],
   'module-structure/SKILL.md': [
+    ['Under `mxcli run --watch` a change to any of those\nrestarts the runtime',
+      'In a running app a change to any of those\nrestarts the runtime'],
+    // MyFirstModule is the person's here: the rule stays in the skill, the steps (re-keyed below) in its reference file
+    ['## MyFirstModule goes once the app has its own module\n\nA new Mendix app starts with `MyFirstModule`, which is scaffolding: remove it as soon as the app has a\nmodule of its own with pages, in the order `reference/my-first-module.md` gives (home pages and menu\nfirst, then its module role out of every user role, then the drop).',
+      '## MyFirstModule: ask the person before it goes\n\nA new Mendix app starts with `MyFirstModule`. Here the app is the person\'s, open in Studio Pro:\n**never drop or rename `MyFirstModule` without asking them, and never in the turn you ask.** How to tell\nMendix\'s untouched starter from their own work, what to ask, and how it is removed or renamed:\n`reference/my-first-module.md`.'],
+  ],
+  // the steps of a new module and the checklist moved to a reference file (2026-12-04, second slimming)
+  'module-structure/reference/starting-and-checklist.md': [
     ['Under\n   `mxcli run --watch` a change to any of those restarts the runtime',
       'In a running app\n   a change to any of those restarts the runtime'],
+    ['- [ ] `MyFirstModule` is gone, and the administrators open on a page of the app\'s own module',
+      '- [ ] `MyFirstModule` removed only after the person said yes (or renamed by them in Studio Pro), and the administrators open on a page of the app\'s own module'],
+  ],
+  // MyFirstModule's steps (moved out of SKILL.md 2026-12-04, slimmer skill)
+  'module-structure/reference/my-first-module.md': [
     // MyFirstModule is in the person's app: ask before it goes, never rename it over the push (stage 4f, 2026-11-06:
     // RENAME MODULE on a copy rewrote 18 references in 4 documents, but push.mjs does not rename a module unit, so
     // Studio Pro would keep the old module and get references to the new name)
@@ -97,8 +119,6 @@ export const SKILL_EDITS = {
       '## MyFirstModule: ask the person before it goes\n\nA new Mendix app starts with `MyFirstModule`: a `Home_Web` page, a `MyFirstLogic` microflow,\nan image collection and a `User` module role. Here the app is the person\'s, open in Studio Pro:\n**never drop or rename `MyFirstModule` without asking them, and never in the turn you ask.**\n\n1. Is it still Mendix\'s untouched starter? All of these hold:\n   - `./mxcodr-live query "list modules"`: its row has 1 page, 1 microflow and 0 of everything else;\n   - `./mxcodr-live query "SHOW STRUCTURE DEPTH 2 IN MyFirstModule"` lists only `MyFirstLogic` and `Home_Web`;\n   - `DESCRIBE MICROFLOW MyFirstModule.MyFirstLogic` holds only its annotation and `return;`, and\n     `DESCRIBE PAGE MyFirstModule.Home_Web` is the template\'s (title `Homepage`, "Welcome to your homepage").\n\n   Anything else, or any doubt: it holds the person\'s work (step 3).\n2. The untouched starter, once the app has a module of its own with pages: ask "MyFirstModule is\n   Mendix\'s empty starter module; may I remove it? Its home page will move to <Module>.<Page>." Only\n   after a yes, in a later turn, remove it as below (`./mxcodr-live check`, then `./mxcodr-live exec`).\n   Without a yes it stays: run the script below without its last three lines (the home pages and the\n   menu still move to your own pages):\n'],
     ['To see what still uses it before the drop: `./mxcli -p app.mpr -c "list references to MyFirstModule.Home_Web"`\n(and the same for its other documents).',
       'To see what still uses it before the drop: `./mxcodr-live query "list references to MyFirstModule.Home_Web"`\n(and the same for its other documents).\n\n3. It holds the person\'s own documents or changes: never drop it. Look at what it holds (its entities,\n   pages, microflows), propose one or two names that fit it and say why (`Orders` for a module with\n   `Order` and `OrderLine`), and ask whether it may be renamed. The rename is the person\'s, in Studio\n   Pro (right-click the module in the App Explorer > Rename), which updates every reference. Never\n   `rename module` through `./mxcodr-live exec`: the push does not rename the module itself, so Studio\n   Pro would get references to a module that does not exist. When they say it is done,\n   `./mxcodr-live query "list modules"` shows the new name.'],
-    ['- [ ] `MyFirstModule` is gone, and the administrators open on a page of the app\'s own module',
-      '- [ ] `MyFirstModule` removed only after the person said yes (or renamed by them in Studio Pro), and the administrators open on a page of the app\'s own module'],
   ],
   // a newer version through the extension's update (2026-11-17): additions moved out first, edits re-applied
   'module-structure/reference/marketplace-ext.md': [
@@ -117,8 +137,11 @@ export const SKILL_EDITS = {
   // the fingerprint through ./mxcodr-live (Standard allows it; a `node ...` line asks every time): the same
   // fingerprint.mjs, run by the extension on the saved model, as the panel's Docs tab computes it
   'app-docs/SKILL.md': [
-    ['6. `node <this skill\'s folder>/fingerprint.mjs -p <app>.mpr`: the hashes', '6. `./mxcodr-live docs fingerprint`: the hashes'],
     ['`node <this skill\'s folder>/fingerprint.mjs -p <app>.mpr --check docs/app-docs.html` names the parts', '`./mxcodr-live docs check` names the parts'],
+  ],
+  // the gathering steps moved to a reference file (2026-12-04, second slimming)
+  'app-docs/reference/gather.md': [
+    ['6. `node <this skill\'s folder>/fingerprint.mjs -p <app>.mpr`: the hashes', '6. `./mxcodr-live docs fingerprint`: the hashes'],
   ],
 };
 

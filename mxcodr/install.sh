@@ -3,12 +3,12 @@
 # the Node installer, which runs from this bundle and writes into the app only the rule file, our skills
 # and .mxcodr/ (installed.json, and bin/ when it downloads mxcli). With no .mpr in the folder it first
 # creates the Mendix app there (mxcli new; MX_VERSION, APP_NAME), unless --no-app.
-#   cd <folder> && bash mxcodr/install.sh [--db hsqldb|postgres] [--agent claude[,cursor,codex,opencode,pi]] [--remove-agent <name>] [--coverage | --no-coverage] [--theme <name>] [--yes] [--boot] [--request <file>] [--no-app]
+#   cd <folder> && bash mxcodr/install.sh [--db hsqldb|postgres] [--agent claude[,cursor,codex,opencode,pi]] [--remove-agent <name>] [--coverage | --no-coverage] [--own-model | --no-own-model] [--theme <name>] [--yes] [--boot] [--request <file>] [--no-app]
 # The folder may also be named first: bash install.sh <app folder> [options]. Without one it is the current
 # folder, or the folder the bundle sits in when run from inside mxcodr/.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-usage='usage: bash install.sh [<app folder>] [--db hsqldb|postgres] [--agent claude[,cursor,codex,opencode,pi]] [--remove-agent <name>] [--coverage | --no-coverage] [--theme <name>] [--yes] [--boot] [--request <file>] [--no-app]'
+usage='usage: bash install.sh [<app folder>] [--db hsqldb|postgres] [--agent claude[,cursor,codex,opencode,pi]] [--remove-agent <name>] [--coverage | --no-coverage] [--own-model | --no-own-model] [--theme <name>] [--yes] [--boot] [--request <file>] [--no-app]'
 for a in "$@"; do
   case "$a" in
     -h|--help)
@@ -22,6 +22,8 @@ for a in "$@"; do
       printf '  --db          default postgres when port 5432 answers, else hsqldb\n'
       printf '  --coverage    hold the agent to a test per numbered requirement (tests/coverage.mjs); --no-coverage\n'
       printf '                switches it off; without either a terminal asks once (default no), else the last choice\n'
+      printf '  --own-model   for a model that knows MDL syntax (own model): the rule file no longer asks for a\n'
+      printf '                syntax look-up before writing; --no-own-model switches it off; default the last choice, else off\n'
       printf '  --yes         or no terminal: no questions (agents: the last install'"'"'s, else claude; coverage: the last choice, else off; theme: none)\n'
       exit 0 ;;
   esac

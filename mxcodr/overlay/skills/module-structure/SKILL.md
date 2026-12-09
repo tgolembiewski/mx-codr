@@ -5,45 +5,19 @@ description: "Whether new functionality belongs in an existing module or a new o
 
 # Module structure
 
-Two questions come before any document is created: *is this a new module*, and
-*which folder does it go in*. Getting them wrong is cheap today and expensive
-later — a module is the unit Mendix secures, versions and (eventually) replaces.
-
-The **mechanics** — `MOVE`, the `folder:` page property, the `folder '...'`
-microflow clause — live in mxcli's own
-[organize-project](../../../.ai-context/skills/organize-project/SKILL.md). This
-skill is the decision, not the syntax.
+Two questions come before any document is created: *is this a new module*, and *which folder does it go
+in*. The mechanics (`MOVE`, the `folder` clause) are in mxcli's `organize-project`. Each rule below in full,
+with its reasons: `reference/modules-and-folders.md` (modules, folders, shared modules) and
+`reference/boundaries-and-cleanup.md` (Marketplace modules, which module may use which, unused documents, checks).
 
 ## When a new module is justified
 
-A module should work as a standalone, replaceable service. Three triggers, each with the test that settles it:
-
-**1. Business domain / bounded context.** Could this be lifted out and replaced by a
-bought system, without the rest of the app noticing anything but a changed
-integration? Then it is a module. Invoicing, CRM, Inventory each own their data and
-publish what others may use.
-
-**2. Reuse across apps.** Another app or another team would consume it. It becomes
-its own module with a deliberate public surface (see *Shared modules* below), not a
-folder inside yours.
-
-**3. Integration boundary.** One module per external system — its REST/OData client,
-mappings and entities. When the vendor changes, the blast radius is that one module.
-
-### Not reasons to make a module
-
-- *"It is getting big."* Size is a folder problem first. Split when the domain
-  splits, not when the document list gets long.
-- *"These are all pages."* That is a type, not a boundary.
-- *"A different developer wrote it."* Ownership is not a boundary either — two
-  people can own two processes in one module.
-- *"This entity is only used here."* Then it is already in the right module.
+Only for (1) a business domain that could be lifted out and replaced by a bought system, (2) something
+another app or team will consume, with a deliberate public surface, or (3) one external system (its REST or
+OData client, mappings, entities). Size, a document type or a different author is no reason: a folder is.
+Name it for the domain, UpperCamelCase, no `Module` suffix: `Invoicing`, not `InvoiceModule`.
 
 ## Folder structure: by process
-
-Mendix documents two options — by process and by entity. **This project uses
-process.** Folders name what the business does, and a document sits with the
-process it serves:
 
 ```
 Billing/
@@ -54,23 +28,14 @@ Billing/
 │   ├── UI/          Invoice_Overview, Invoice_Edit
 │   ├── FNC/         ACT_Invoice_Save, SUB_Invoice_Number
 │   └── ENV/         ENUM_InvoiceStatus, PaymentTermsDays, JSON_Invoice
-├── Chasing/         remind, escalate, write off
-├── CustomerAdmin/   maintain customers
 └── _Shared/         used by more than one process (UI/, FNC/, ENV/ again)
 ```
 
-The rules:
-
-- **Every document lives in a folder.** Nothing at module root, enumerations and
-  constants included. A module root full of documents is the state a module decays
-  into, and it decays quickly. Entities have no folders (the domain model is one canvas).
-- **Each process folder holds three kind folders, and only these:** `UI` for pages and
-  snippets, `FNC` for microflows and nanoflows, `ENV` for everything else --
-  enumerations, constants, Java and JavaScript actions, JSON structures, mappings,
-  REST and OData services, workflows, scheduled events. A process with thirty
-  documents of every kind in one list is unreadable; three short lists are not.
-  Create each document in place with a `folder '...'` clause; one created without it
-  is moved in the same script (mxcli's `organize-project` has the full syntax):
+- **Every document lives in a folder**, enumerations and constants too; nothing at module root. Entities
+  have no folders.
+- **Each process folder holds three kind folders, and only these**: `UI` (pages, snippets), `FNC`
+  (microflows, nanoflows), `ENV` (everything else). Create each document in place with a `folder '...'`
+  clause, or move it in the same script:
 
   ```sql
   create or modify microflow Invoicing.ACT_Invoice_Send ($Invoice: Invoicing.Invoice)
@@ -79,171 +44,67 @@ The rules:
     @caption 'Mark the invoice as sent'
     change $Invoice (IsSent = true) commit;
   end;
-  create or modify page Invoicing.Invoice_Overview folder 'Invoicing/UI'
-  (Title: 'Invoices', Layout: Atlas_Core.Atlas_Default) {
-    -- the page's widgets
-  };
   move enumeration Invoicing.ENUM_InvoiceStatus to folder 'Invoicing/ENV';
   ```
-- **Process folders are named for the business, never for a document type.**
-  `Microflows/`, `Pages/`, `Snippets/`, `Logic/` are banned, and `UI`, `FNC`, `ENV`
-  appear only as the last folder: `Invoicing/UI`, never `UI/Invoicing`.
-- **`_Setup` and `_Shared` carry an underscore** so the two non-process folders sort
-  to the top and read as different in kind.
-- **A document used by two processes moves to `_Shared/`** — it is never copied.
-  If `_Shared` grows past a handful of documents, that is the signal a process is
-  hiding in there unnamed.
-- **Sub-folders only when a process genuinely has steps.** `Chasing/Escalation/` is
-  fine when escalation is several documents; not when it is one.
-
-Consistency beats cleverness: whichever names you pick, every module in the app uses
-the same style.
-
-## Shared modules look different
-
-A module other apps consume carries the Marketplace layout instead of processes:
-
-```
-PaymentsConnector/
-├── _Docs/     readme snippet, version constant (semantic version)
-├── UseMe/     everything a consumer may call — the public surface
-└── Private/   internals consumers must not touch
-```
-
-`UseMe` is the contract. If something needs to move out of `Private`, that is a
-deliberate act, and a version bump.
+- **Process folders are named for the business**: never `Microflows/`, `Pages/`, `Snippets/`, `Logic/`;
+  `UI`, `FNC`, `ENV` only as the last folder (`Invoicing/UI`).
+- `_Setup` and `_Shared` carry an underscore. A document used by two processes moves to `_Shared/`, never
+  copied. Sub-folders only when a process has real steps.
+- A module other apps consume uses the Marketplace layout instead: `_Docs/`, `UseMe/` (its public
+  surface), `Private/`.
 
 ## Marketplace modules: never add to them, never edit them
 
 A Marketplace module is one whose `Source` in `./mxcli -p app.mpr -c "list modules"` reads
-`Marketplace v4.3.2` (Administration, Atlas_Core, DataWidgets, WorkflowCommons, ...). Updating it from
-the Marketplace replaces the whole module: **a document you added to it is deleted, and a document you
-changed in it goes back**, without a warning (an app lost the documents it had added to
-WorkflowCommons, and its edits of snippets there, that way).
+`Marketplace v4.3.2`. Its next update deletes a document you added to it and undoes a change you made.
 
-- **Never create a document in one.** An app microflow, page, snippet, entity or enumeration goes in the
-  app's own module, even when it only works with that module's data (a page over
-  `Administration.Account` is `Shop.Account_Overview`; a workflow's task page is created in the module
-  that owns the workflow, not in WorkflowCommons).
-- **Use what the module offers for this**, all set from your side: its constants (set per configuration
-  with `alter settings constant`), its snippets placed on your own pages, its microflows called from your
-  after-startup microflow or your buttons, the documents in its `UseMe`/`USE_ME` folder.
+- **Never create a document in one.** The app's documents go in its own module, even when they only work
+  with that module's data.
+- **Use what the module offers for this**: its constants, its snippets on your pages, its microflows called
+  from yours, its `UseMe`/`USE_ME` folder.
 - **A Marketplace document truly has to change:** copy it into a module of your own named `<Module>Ext`,
-  change the copy, point the callers at it, and leave the original as shipped. How, step by step:
-  [reference/marketplace-ext.md](reference/marketplace-ext.md) -- read it before you touch anything in a
-  Marketplace module.
+  change the copy, point the callers at it, and leave the original as shipped. Read
+  [reference/marketplace-ext.md](reference/marketplace-ext.md) before you touch anything in a Marketplace module.
 
-## Dependencies between modules
+## Which module may use which
 
-**No cycles.** If A needs B and B needs A, you have one module wearing two names, or
-a third module waiting to be extracted (the one exception: a solution module and its
-adaptable counterpart).
+Modules use each other's documents freely; nothing is declared. Keep the direction: **no cycles**; feature
+modules use the domain, never the other way round. Each user role maps to exactly
+**one** module role per module (lint rule CONV008). Reach into another module's entities only through its
+microflows.
 
-Point the dependency at the more stable side: features depend on the domain, never
-the other way round.
+## Schema first
 
-Find the violations with `./mxcli graph-report -p app.mpr` (cycles, cross-module coupling) and
-`./mxcli lint -p app.mpr` (ARCH001: a page reading another module's entities).
-
-Security follows the same boundary: each user role maps to exactly **one** module
-role per module (lint rule CONV008), so a module's roles describe that module's
-access and nothing else.
-
-## Starting a new module
-
-1. Name it for the domain, UpperCamelCase, no `Module` suffix: `Invoicing`, not
-   `InvoiceModule`.
-2. Create the process folders **before** the first document — `_Setup`, `_Shared`,
-   and one per process you already know about, each with its `UI`, `FNC` and `ENV`.
-3. Create one module role per level of access, and map each to a single user role.
-4. Put the entities the module owns in its own domain model; reach into another
-   module's entities only through that module's microflows.
-5. Write the whole domain model in **one script, before any page or microflow**:
-   entities, associations, enumerations, module roles and their access rules. Under
-   `mxcli run --watch` a change to any of those restarts the runtime (about 10 s),
-   while a page or microflow hot-applies in about 2 s. Schema once, up front;
-   screens and logic as often as you like.
+Write the whole domain model in **one script, before any page or microflow**: entities, associations,
+enumerations, module roles and their access rules. Under `mxcli run --watch` a change to any of those
+restarts the runtime (about 10 s), while a page or microflow hot-applies in about 2 s. Starting a new
+module step by step, and the checklist for work in a module: `reference/starting-and-checklist.md`.
 
 ## MyFirstModule goes once the app has its own module
 
-A new Mendix app starts with `MyFirstModule`: a `Home_Web` page, a `MyFirstLogic` microflow,
-an image collection and a `User` module role. It is scaffolding. As soon as the app has a
-module of its own with pages, remove it, so nothing in the app opens on the template's empty
-home page and no role carries a module role that grants nothing:
-
-```sql
-create or modify page Shop.Admin_Home (Title: 'Administration', Layout: Atlas_Core.Atlas_Default, Url: 'admin-home') {
-  -- what an administrator starts the day with, and a link to Users
-};
-grant view on page Shop.Admin_Home to Shop.Admin;
-create or modify navigation Responsive
-  home page Shop.Order_List
-  home page Shop.Admin_Home for Administrator
-  -- the other role homes and the menu, as before
-;
-alter user role Administrator drop module roles (MyFirstModule.User);
-alter user role User drop module roles (MyFirstModule.User);
-drop module MyFirstModule;
-```
-
-Order matters: re-point every `home page` and menu item first, move anything your pages or
-flows use from `MyFirstModule` (an image, a flow) into your module, take `MyFirstModule.User`
-out of every user role, then drop the module. Remove it from the scripts in `mdlsource/` too,
-or a re-run brings it back. The administrators' role opens on a page of the app's own module,
-never on `MyFirstModule.Home_Web` or an Administration page.
-
-To see what still uses it before the drop: `./mxcli -p app.mpr -c "list references to MyFirstModule.Home_Web"`
-(and the same for its other documents).
+A new Mendix app starts with `MyFirstModule`, which is scaffolding: remove it as soon as the app has a
+module of its own with pages, in the order `reference/my-first-module.md` gives (home pages and menu
+first, then its module role out of every user role, then the drop).
 
 ## Nothing left behind
 
-A document nothing uses still costs: a reader takes it for live code, and a re-run of an old
-script edits it instead of the one the app uses. When a data source flow gives way to a
-`database` source, a probe has answered, or a page was replaced, drop the old one in the
-same script, and its `create` in `mdlsource/` too:
-
-```sql
-drop microflow Shop.DS_Customers;
-drop enumeration Shop.ENUM_OldStatus;
-```
-
-**Nothing left that nothing uses.** Before you call the work finished, look for microflows,
-nanoflows, pages, snippets, enumerations and Java actions of the app's own modules that nothing
-uses, and drop them. A document is unused only when three things agree: no reference in the model
-(`list references to`, which covers calls, pages, navigation, settings, scheduled events and
-published services), its name in no Java, JavaScript, theme or test file, and a copy of the app
-still passing `./mxcli docker check` without it. A document kept on purpose (an API for later, a
-page opened only by its URL) stays; say why in its documentation comment, and capture it in the project brain
-(`./mxcli brain capture`, never promoted by you) if it is a decision.
+When a data source flow, a probe or a page gives way to another, drop the old one in the same script, and
+its `create` in `mdlsource/` too. Before you call the work finished, drop the documents of the app's own
+modules that nothing uses: no reference (`list references to`), its name in no Java, JavaScript, theme or
+test file, and a copy of the app still passing `./mxcli docker check` without it. One kept on purpose says
+why in its documentation comment.
 
 ## Check it
 
-`./mxcli lint -p app.mpr` shows no ARCH001 or CONV008 (a module role mapped to more than one user role), and
-no page, snippet, microflow or nanoflow of the app's modules sits at module root or in a folder named after a
-document type (`select QualifiedName, Folder from catalog.pages where Folder = '' or Folder in
-('Pages','Microflows','Nanoflows','Snippets','Entities')`, the same for the other catalogs).
-
-Before you call work in a module finished, and after any script that touched a Marketplace module:
+`./mxcli lint -p app.mpr` shows no ARCH001 or CONV008, and no document of the app's modules sits at module
+root or in a folder named after a document type. Before you call work in a module finished, and after any
+script that touched a Marketplace module:
 
 ```bash
 node <this skill's folder>/marketplace-check.mjs -p app.mpr     # --module WorkflowCommons for one
 ```
 
-It compares every Marketplace module with the package version the app records (`mxcli marketplace diff`;
-needs `./mxcli auth login`, about 5 s a module, longer the first time). `warning ... added` is a
-document the next update deletes: `move microflow Administration.ACT_X to folder 'Admin/FNC' in Shop;`
-(the same for pages, snippets, nanoflows, enumerations), then fix what pointed at it. `warning ... changed`
-is an edit the update undoes: make it in `<Module>Ext` and restore the original. A `note ... differs`
-needs nothing from you: the app has no baseline, and Mendix's own app template ships some Marketplace
-documents changed. `not checked` is not clean: say which modules and why in your report.
+`warning ... added`: move the document into your own module. `warning ... changed`: make the change in
+`<Module>Ext` and restore the original. `note ... differs` needs nothing. `not checked` is not clean: say
+which modules and why in your report. What each line means in full: `reference/boundaries-and-cleanup.md`.
 
-## Validation checklist
-
-- [ ] The domain model, roles and access rules went in first, in one script; pages and microflows after
-- [ ] `MyFirstModule` is gone, and the administrators open on a page of the app's own module
-- [ ] No document is left that nothing uses; its script in `mdlsource/` is gone too
-- [ ] Every document in `<process>/UI`, `/FNC` or `/ENV`, none at module root or in a folder named after a document type
-- [ ] No cyclic dependency between modules; `./mxcli lint -p app.mpr` clean for the module (ARCH001, CONV008)
-- [ ] No document in a Marketplace module was added or changed; the app's own documents live in its own
-      modules, changed copies in `<Module>Ext` (`marketplace-check.mjs` shows no warning)
-- [ ] A Marketplace document changed before the move is back to what the Marketplace shipped

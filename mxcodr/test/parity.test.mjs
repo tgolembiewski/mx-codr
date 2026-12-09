@@ -171,6 +171,30 @@ test('harness round 2: install.mjs end to end (a stand-in mxcli): the same outpu
   }
 });
 
+// Not a parity check: the one install option the frozen bundle does not have (2026-12-08, lib/ownmodel.mjs), run with
+// the same stand-in mxcli. --own-model is recorded and kept by a plain reinstall; --no-own-model writes the app back to
+// what the frozen bundle writes.
+test('own model: install.mjs --own-model records it, a reinstall keeps it, --no-own-model gives the frozen bundle\'s files back', { skip }, async () => {
+  const { PIN } = await imp(BUNDLE_DIR, 'overlay/lib/mx.mjs');
+  const bin = stub(PIN);
+  if (!bin) return;
+  const [a, b] = [oldApp(), oldApp()];
+  const args = ['--db', 'hsqldb', '--yes', '--agent', 'claude,pi'];
+  install(ref, a, args, bin);
+  const out = install(BUNDLE_DIR, b, [...args, '--own-model'], bin);
+  assert.match(out, /^exit 0/, out);
+  assert.match(out, /own model: no syntax look-up before writing/);
+  const inst = () => JSON.parse(fs.readFileSync(path.join(b, '.mxcodr', 'installed.json'), 'utf8'));
+  assert.equal(inst().ownModel, true);
+  for (const f of ['.claude/rules/mxcodr.md', 'AGENTS.md']) assert.match(fs.readFileSync(path.join(b, f), 'utf8'), /# MDL syntax: write it from what you know \(own model\)/, f);
+  install(BUNDLE_DIR, b, ['--yes'], bin);
+  assert.equal(inst().ownModel, true, 'a reinstall without the flag keeps it');
+  assert.match(fs.readFileSync(path.join(b, '.claude/rules/mxcodr.md'), 'utf8'), /# MDL syntax: write it/);
+  install(BUNDLE_DIR, b, ['--yes', '--no-own-model'], bin);
+  assert.equal(inst().ownModel, undefined, 'off: not recorded at all');
+  for (const f of ['.claude/rules/mxcodr.md', 'AGENTS.md']) assert.equal(fs.readFileSync(path.join(b, f), 'utf8'), fs.readFileSync(path.join(a, f), 'utf8'), f);
+});
+
 // What the copies the installer leaves in the app do when they run: tests/film.mjs's help and its refusals, and the
 // skill gate's hooks (a model write refused, the skill read, the write let through).
 test('harness round 2: the copies in the app run the same: tests/film.mjs and .mxcodr/skill-gate.mjs', { skip }, async () => {

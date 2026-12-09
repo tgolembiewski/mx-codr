@@ -32,7 +32,11 @@ import { fileURLToPath } from 'node:url';
 // rule MXC001 and its install step)
 // then to its follow-up (7c3b2a52: MXC001's tighter caption check and message)
 // live.142: moved to bundle 2026.11.28.2's commit (60896bbe: the live rule's bullet on Studio Pro's Terminal agent)
-export const REF_COMMIT = '76f6eed8';
+// 2026-12-08: moved to the Own model commit (9d72184c: the skill gate's deny sentence and ownModelOn, lib/ownmodel.mjs)
+// live.185: moved to LIVE 185's commit (1b18163d: the live rule's exec bullet opens with the dry run on a copy)
+// live.186: moved to LIVE 186's commit (250ae820: the live rule's one tests affected run for a new spec file)
+// live.187: moved to LIVE 187's commit (ff1f9461: SEC004-SEC008 in the lint bullet and app-security, check's dry run, Java at exec, Pi's scope)
+export const REF_COMMIT = 'ff1f9461';
 export const BUNDLE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 let made;

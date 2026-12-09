@@ -97,3 +97,31 @@ test('requirements-interview: numbered captures, promoted by the agent itself in
   assert.doesNotMatch(t, /brain promote <id> <id>/);
   assert.match(t, /node tests\/coverage\.mjs/);
 });
+
+// 2026-12-04 (DeepSeek, Qwen 4): `default ''` compared with '' in a microflow, and a microflow-sourced list that kept
+// deleted rows after a button's microflow; ./mxcodr-live check and exec say both too (translator scriptNotes)
+test('naming-and-captions says an empty String default is no default; spacing-and-layout says which list source refreshes', () => {
+  const read = s => fs.readFileSync(path.join(dir, s, 'SKILL.md'), 'utf8').replace(/\s+/g, ' ');
+  assert.match(read('naming-and-captions'), /`default ''` on a String attribute is no default: a new object's attribute starts empty \(null\) and `\$Obj\/Attr = ''` is false\. Compare with `empty`, or give a non-empty default\./);
+  const layout = read('spacing-and-layout');
+  assert.match(layout, /\*\*A list that must change after an action is sourced from the database or an association\*\*, which refreshes; a microflow source runs only when the page opens/);
+  // the totals tile and the chart rows stay fed by a microflow: the new line is for lists that change after an action
+  assert.match(layout, /a data view fed by a microflow/);
+});
+
+// 2026-12-04 (Qwen 4's own session feedback): an old grid's built-in buttons expected on a Data grid 2, and selectors on
+// substrings, link roles and translated text
+test('spacing-and-layout: only the old Data grid has New/Edit/Delete built in; mendix-dom has the selectors that last', () => {
+  const layout = fs.readFileSync(path.join(dir, 'spacing-and-layout', 'SKILL.md'), 'utf8').replace(/\s+/g, ' ');
+  assert.match(layout, /\*\*Only the old Data grid comes with New, Edit and Delete buttons\.\*\* A legacy grid \(`-- Forms\$DataGrid` in DESCRIBE\) has them in its control bar; a Data grid 2 \(every `datagrid` you write\) has none\./);
+  assert.match(layout, /`ACT_Order_EditSelected\(Order = \$OrderOverview_OrdersGrid\)`/);
+  assert.match(layout, /`create object Sales\.Order then show page Sales\.Order_NewEdit`/);
+  const dom = fs.readFileSync(path.join(dir, 'durable-tests', 'reference', 'mendix-dom.md'), 'utf8');
+  assert.match(dom, /^## Selectors that last$/m);
+  assert.match(dom, /`getByText\('Paid', \{ exact: true \}\)` or `:text-is\("Paid"\)`/);
+  assert.match(dom, /role `menuitem`, not `link`/);
+  assert.match(dom, /never by its visible text/);
+  // no second row for what the file already says (fillInput then Tab, .mx-name-, the navigation tree)
+  assert.equal(dom.match(/\[`fillInput`\]/g).length, 1);
+  assert.equal(dom.match(/\.mx-navigationtree a/g).length, 1);
+});
