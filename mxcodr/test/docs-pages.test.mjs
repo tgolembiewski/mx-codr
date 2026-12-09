@@ -2,6 +2,7 @@
 // writes between its markers (bundle, mxcli pin, the rule file and the brain rule line by line, the counts) is what is
 // committed, and the pages name every installed skill and starter kit file. Only in the development repository:
 // mxcodr/ copied alone into an app, or the published mx-codr copy without tools/docsgen/, skips.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

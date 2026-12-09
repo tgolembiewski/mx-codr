@@ -27,7 +27,7 @@ export function migrateBin(app, prev) {
 }
 
 function versionOf(bin) {
-  const r = spawnSync(bin, ['--version'], { encoding: 'utf8', timeout: 20000, env: { ...process.env, MXCLI_QUIET: '1' } });
+  const r = spawnSync(bin, ['--version'], { encoding: 'utf8', timeout: 20000, env: { ...process.env, MXCLI_QUIET: '1' }, windowsHide: true });
   const m = `${r.stdout}${r.stderr}`.match(/mxcli version v?(\d+\.\d+\.\d+)/);
   return r.status === 0 && m ? m[1] : null;
 }

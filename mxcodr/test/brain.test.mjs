@@ -2,6 +2,7 @@
 // `mxcli brain init` on every install when docs/brain/ is missing (not only with coverage on), the brain rule
 // (templates/brain.md) in the always-on rule text of every agent, and requirements-interview's panel / no-panel
 // wording (MXCODR_PANEL=1: the person approves in mx-codr's panel; without it: in the chat). On stub apps, no mxcli.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -25,7 +26,7 @@ test('brain always: main() runs initBrain on every install, outside the coverage
   const covBlock = /if \(cov\.on\) \{[\s\S]*?\n {2}\} else \{/.exec(src)[0];
   assert.doesNotMatch(covBlock, /initBrain/, 'the coverage step no longer creates the brain');
   assert.ok(src.indexOf("ui.begin('creating the project brain')") < src.indexOf('if (cov.on) {'));
-  assert.match(src, /ui\.plan\(15 \+ \(newApp \? 1 : 0\) \+ \(cov\.on \? 1 : 0\)/);
+  assert.match(src, /ui\.plan\(16 \+ \(newApp \? 1 : 0\) \+ \(cov\.on \? 1 : 0\)/);
   assert.match(src, /summary\(\{[^\n]*\bbrain\b[^\n]*\}\);/, 'the summary is told what happened to docs/brain/');
 });
 

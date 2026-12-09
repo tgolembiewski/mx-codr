@@ -55,7 +55,7 @@ export function newAppPlan(app, { env = process.env, platform = process.platform
 // Studio Pro mxcli cannot see creates the project with its own mx.exe, then mxcli init (as v1). run may return a
 // promise (the installer runs mxcli new without blocking, so the bar moves). -> Promise<lines to print>: short
 // ones; the full lists of paths go to .mxcodr/install.log.
-export async function createApp(app, plan, run, { tmpRoot = os.tmpdir(), runMx = (exe, args) => spawnSync(exe, args, { encoding: 'utf8', timeout: 3600000, stdio: 'pipe' }), merge = mergeInto } = {}) {
+export async function createApp(app, plan, run, { tmpRoot = os.tmpdir(), runMx = (exe, args) => spawnSync(exe, args, { encoding: 'utf8', timeout: 3600000, stdio: 'pipe', windowsHide: true }), merge = mergeInto } = {}) {
   const tmp = fs.mkdtempSync(path.join(tmpRoot, 'mxcodr-new-'));
   const out = path.join(tmp, 'app');
   const fail = (what, r) => Object.assign(new Error(`${what} failed: ${`${r.stderr || ''}${r.stdout || ''}`.trim().split('\n').slice(-3).join(' | ') || `exit ${r.status}`}`), { fix: `run it by hand to see why: mxcli new ${plan.name} --version ${plan.version} --output-dir <an empty folder>` });

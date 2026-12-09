@@ -2,6 +2,7 @@
 // --no-coverage, off without a terminal and a flag, the choice kept on a reinstall. Off writes exactly what an
 // install without the option writes; on swaps the rule file's done sentence, installs requirements-interview,
 // points durable-tests at tests/coverage.mjs and writes that script. On stub apps, as install.test.mjs: no mxcli.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -75,10 +76,10 @@ test('main(): the flags read, asked after the agents and before the theme, recor
   assert.match(src, /decideCoverage\(\{ flag: argv\.includes\('--coverage'\), noFlag: argv\.includes\('--no-coverage'\), prev, tty, yes: argv\.includes\('--yes'\) \}\)/);
   assert.match(src, /if \(picked\.how === 'ask'\) picked = await askAgents[^\n]*\n\s*if \(cov\.how === 'ask'\) cov = await askCoverage[^\n]*\n\s*if \(choice\.how === 'ask'\) choice = \{ name: await askTheme/);
   assert.match(src, /if \(picked\.how === 'ask' \|\| cov\.how === 'ask' \|\| choice\.how === 'ask'\)/);
-  assert.match(src, /writeRules\(app, agents, \{ coverage: cov\.on \}\)/);
+  assert.match(src, /writeRules\(app, agents, \{ coverage: cov\.on, ownModel \}\)/); // 2026-12-08: and the own-model choice (lib/ownmodel.mjs)
   assert.match(src, /copySkills\(app, agents, undefined, \{ coverage: cov\.on \}\)/);
   assert.match(src, /skills, \.\.\.coverageRecord\(cov\), testKit/);
-  assert.match(src, /ui\.plan\(15 \+ \(newApp \? 1 : 0\) \+ \(cov\.on \? 1 : 0\)/);
+  assert.match(src, /ui\.plan\(16 \+ \(newApp \? 1 : 0\) \+ \(cov\.on \? 1 : 0\)/);
   // the brain is created on every install, in its own step before this one (test/brain.test.mjs)
   assert.match(src, /if \(cov\.on\) \{\n\s*ui\.begin\('installing the coverage check'\);\n\s*ui\.done\('coverage', `1 \$\{ui\.i\.arrow\} \$\{copyCoverage\(app\)\}/);
   assert.match(src, /\} else \{\n\s*const off = coverageOff\(app, prev\);/);

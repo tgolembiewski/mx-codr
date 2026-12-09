@@ -1,6 +1,7 @@
 // The app documentation skill (owner-approved 2026-11-15): installed always, for every agent; one sentence in the
 // always-on rule text (the end-of-turn update once docs/app-docs.html exists), gone when the skill is switched off;
 // the fingerprint the agent writes and the mx-codr panel recomputes ignores layout-only changes. No mxcli: a fake runner.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -24,7 +25,8 @@ test('app-docs is installed always, with its template and fingerprint, into ever
     copySkills(d, AGENTS, undefined, { live });
     for (const dir of new Set(Object.values(SKILLS_DIR))) {
       for (const f of ['SKILL.md', 'template.html', 'fingerprint.mjs']) assert.ok(fs.existsSync(path.join(d, dir, 'app-docs', f)), `${dir} ${f} live=${live}`);
-      const t = fs.readFileSync(path.join(d, dir, 'app-docs', 'SKILL.md'), 'utf8');
+      // 2026-12-04 (second slimming): the gathering steps, the fingerprint's among them, are in reference/gather.md
+      const t = ['SKILL.md', 'reference/gather.md'].map(f => fs.readFileSync(path.join(d, dir, 'app-docs', f), 'utf8')).join('\n');
       if (live) {
         assert.match(t, /`\.\/mxcodr-live docs fingerprint`/);
         assert.match(t, /`\.\/mxcodr-live docs check` names the parts/);
@@ -34,9 +36,9 @@ test('app-docs is installed always, with its template and fingerprint, into ever
   }
 });
 
-test('the rule sentence: in every shape of the rule text (file, coverage, live, every agent), still 38 lines; gone when app-docs is off', () => {
+test('the rule sentence: in every shape of the rule text (file, coverage, live, every agent), still 39 lines; gone when app-docs is off', () => {
   const rule = readTemplate('mxcodr.md');
-  assert.equal(rule.split('\n').length - 1, 38);
+  assert.equal(rule.split('\n').length - 1, 39);
   assert.ok(rule.trimEnd().endsWith(DOCS_SENTENCE.trim()), 'the last line of templates/mxcodr.md');
   for (const dir of new Set(Object.values(SKILLS_DIR)))
     for (const opts of [{}, { coverage: true }, { live: true }, { live: true, skillsOff: ['film-tests'] }]) {
@@ -45,7 +47,7 @@ test('the rule sentence: in every shape of the rule text (file, coverage, live, 
       assert.deepEqual(checkRule(t), []);
       const off = ruleText(dir, undefined, { ...opts, skillsOff: [...(opts.skillsOff ?? []), 'app-docs'] });
       assert.ok(!off.includes('app-docs'), `${dir} ${JSON.stringify(opts)}: switched off, the rule no longer names it`);
-      assert.match(off, /Marketplace widgets only from publisher Mendix or Mendix Labs\.\n/);
+      assert.match(off, /Marketplace widgets and modules only from publisher Mendix or Mendix Labs, or one the person allowed in the mx-codr pane \(Rules > Allowed Marketplace publishers\); never allow one yourself, ask the person\.\n/);
     }
   assert.ok(mdcText().includes(DOCS_SENTENCE));
   const d = tmp();
@@ -63,18 +65,24 @@ test('the skill: when (on request, then each turn that changed the model), the j
   assert.match(t, /\*\*Every Mendix name is a link\*\*/);
   assert.match(t, /constant values, URLs of configurations, passwords/);
   assert.match(t, /\*\*Check before you claim\.\*\*/);
-  assert.match(t, /\*\*The key is visual, the behaviour is text\.\*\*/);
+  // 2026-12-04 (second slimming): the drawing rules are in reference/drawings.md, which section 4 sends the agent to
+  assert.match(t, /read `reference\/drawings\.md`/);
+  assert.match(skill('reference/drawings.md'), /\*\*The key is visual, the behaviour is text\.\*\*/);
   assert.match(t, /Never rewrite an unchanged section/);
 });
 
 test('the skill: comments (docs/app-docs.comments.json): only open ones and their passages, a contradiction answered not applied, never deleted; updates keep commented passages', () => {
-  const t = skill('SKILL.md');
+  // 2026-12-04 (second slimming): the comment steps are in reference/comments.md, section 7 points there; the
+  // commented-passage sentence stays in section 6
+  const sk = skill('SKILL.md');
+  assert.match(sk, /## 7\. Comments\n\nWhen the person asks you to work on their comments: `reference\/comments\.md`\./);
+  const t = skill('reference/comments.md');
   assert.match(t, /`docs\/app-docs\.comments\.json`/);
   assert.match(t, /Work on the comments with `status: "open"` only, and in the page only on their passages/);
   assert.match(t, /set the comment's `status` to `"resolved"`/);
   assert.match(t, /Where the note contradicts the model[^\n]*do not change the text:\n\s*set `status` to `"answered"`, `reply`/);
   assert.match(t, /never delete a comment/);
-  assert.match(t, /A passage with an open or answered comment \(section 8\)|A passage with an open or answered comment \(section 7\)/);
+  assert.match(sk, /A passage with an open or answered comment \(section 8\)|A passage with an open or answered comment \(section 7\)/);
 });
 
 test('the template: print CSS for Save as PDF (light theme, no switch, a section per page, the drawing whole, names plain)', () => {
@@ -199,7 +207,7 @@ test('the template v4 drawing: Studio Pro\'s domain-model colours as --dm-* toke
   assert.doesNotMatch(css, /\.band/, 'no header bands (v3) left');
   const key = /<div class="keycell">[\s\S]*?<\/div><\/div><\/div><\/div>/.exec(t.slice(t.indexOf('<body>')))[0];
   for (const c of ['class="box"', 'class="box np"', 'class="hd"', 'class="ico np"', 'class="gen"', 'circle class="mult"', 'rect class="label"']) assert.ok(key.includes(c), `key sample ${c}`);
-  const sk = skill('SKILL.md');
+  const sk = skill('reference/drawings.md'); // 2026-12-04 (second slimming): section 4 of SKILL.md points there
   assert.match(sk, /`Name \(Type\)`: String, Integer, Long, Decimal, Boolean, Date and time, Enumeration/);
   assert.match(sk, /`circle\.mult`/); assert.match(sk, /`rect\.label` \(the red border\)/); assert.match(sk, /`rect\.gen` 14 high/); assert.match(sk, /the entity icon \(`rect\.ico`/);
 });

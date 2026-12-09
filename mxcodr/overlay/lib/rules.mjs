@@ -7,6 +7,7 @@
 // mxcli writes its own skills (.claude/skills/, .opencode/skills/); elsewhere it is dropped.
 import { liveRuleText, liveKeepTests } from './live.mjs';
 import { ruleWithoutSkills, SKILLS_HEADING } from './skilloff.mjs';
+import { ruleForOwnModel } from './ownmodel.mjs';
 import { readTemplate } from './templates.mjs';
 
 export { readTemplate };
@@ -37,12 +38,14 @@ export const BRAIN_RULE = 'brain.md';
 // The rule text with `dir` (e.g. '.cursor/skills') as the skills folder; coverage: the coverage done sentence;
 // live: the Studio Pro extension's live mode (lib/live.mjs), never set by the file-mode installer.
 // skillsOff: skills switched off in the Studio Pro extension's Rules tab (lib/skilloff.mjs); [] changes nothing.
-export function ruleText(dir, text = readTemplate('mxcodr.md'), { coverage = false, live = false, skillsOff = [] } = {}) {
+// ownModel: the "Own model" switch (lib/ownmodel.mjs): no syntax look-up before writing; false changes nothing.
+export function ruleText(dir, text = readTemplate('mxcodr.md'), { coverage = false, live = false, skillsOff = [], ownModel = false } = {}) {
   const from = '`.claude/skills/` (beside mxcli\'s)';
   if (!text.includes(from)) throw new Error('templates/mxcodr.md no longer names `.claude/skills/` (beside mxcli\'s)');
   if (coverage) text = withCoverageDone(text);
   if (live) text = liveRuleText(text);
   text = ruleWithoutSkills(text, skillsOff);
+  text = ruleForOwnModel(text, { ownModel, live });
   return text.replace(from, MXCLI_WRITES.has(dir) ? `\`${dir}/\` (beside mxcli's)` : `\`${dir}/\``) + '\n' + readTemplate(BRAIN_RULE);
 }
 

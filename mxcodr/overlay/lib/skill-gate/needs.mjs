@@ -50,6 +50,8 @@ const RULES = [
     /\b(?:fileuploader|imageuploader|filemanager|image|staticimage|dynamicimage|imageviewer)\s+"?[a-z_]\w*"?\s*\(/]],
   // Java actions
   [['java-action-docs'], [new RegExp(String.raw`\bcreate\s+${OPT}java\s*action\b`)]],
+  // native mobile: a NativePhone_ layout or the NativePhone profile, and any native… widget
+  [['native-mobile'], [/\bnativephone/, /\bnative[a-z]+\s+"?[a-z_]\w*"?\s*[({]/]],
 ];
 
 /** The project skills MDL text needs, in GATED's order (none for read-only MDL). */

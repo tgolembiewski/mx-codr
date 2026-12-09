@@ -6,7 +6,7 @@ import path from 'node:path';
 import { tokenize, prog, isSpec, skillsForCall } from './needs.mjs';
 import { SKILL_FILE, lineCount, inside, sid, statePath, stateDir, sessionDir } from './reads.mjs';
 import { presentSkills } from './decide.mjs';
-import { GATED, readText } from './common.mjs';
+import { GATED, readText, SKILLS_FIRST, SKILLS_FIRST_OWN, ownModelOn } from './common.mjs';
 
 // ---- Codex (bundle 2026.11.18.6) -------------------------------------------------------------------------------------
 // Measured with Codex 0.167.0 (2026-11-18, a scratch folder): its hooks get tool_name "Bash" for exec_command
@@ -240,7 +240,7 @@ function codexNeeds(e, root, opts) {
 /** Where a Codex agent finds a skill: .agents/skills when the app has it there, else .claude/skills. */
 const codexSkillPath = (root, s) => path.join(root, ...(fs.existsSync(path.join(root, '.agents', 'skills', s, 'SKILL.md')) ? ['.agents', 'skills'] : ['.claude', 'skills']), s, 'SKILL.md');
 
-export function codexDenyMessage(missing, root, tool, model = tool === 'Bash' || tool === 'PowerShell') {
+export function codexDenyMessage(missing, root, tool, model = tool === 'Bash' || tool === 'PowerShell', { ownModel = false } = {}) {
   const what = model ? 'This model change' : 'This test file';
   return `mx-codr skill gate: ${what} needs the project skill${missing.length > 1 ? 's' : ''} below, not read whole yet in this session. `
     + 'Read each file in its own command, one file per command (never several files in one call, never Promise.all or a loop): '
@@ -249,7 +249,7 @@ export function codexDenyMessage(missing, root, tool, model = tool === 'Bash' ||
     + "(sed -n '1,200p' <file>, then the next lines) before you build. "
     + `Then check your ${model ? 'script' : 'test'} against ${missing.length > 1 ? 'them' : 'it'} and run the same call again:\n`
     + missing.map(s => `  ${codexSkillPath(root, s)}  (${GATED[s]})`).join('\n')
-    + "\nThese project skills come before `./mxcli syntax` and before mxcli's own skills in .ai-context/skills/.";
+    + (ownModel ? SKILLS_FIRST_OWN : SKILLS_FIRST);
 }
 
 /** Codex's PreToolUse: null (let it run) or the deny reason. */
@@ -263,5 +263,5 @@ export function codexDecide(e, { root = e?.cwd, env = process.env, powershell = 
   const missing = asked.filter(s => !read.has(s));
   if (!missing.length) return null;
   try { stateDir(root); } catch { return null; }
-  return codexDenyMessage(missing, root, e?.tool_name, model);
+  return codexDenyMessage(missing, root, e?.tool_name, model, { ownModel: ownModelOn(root) });
 }

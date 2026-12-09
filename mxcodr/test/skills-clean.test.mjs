@@ -1,3 +1,4 @@
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -17,13 +18,14 @@ const GATE_WORDS = /\bgates?\b|mxgate|\.mxgate|\.mxcodr|tests\/(orient|peek|lib|
 // installer does (module-structure/marketplace-check.mjs: its baseline, owner decision 2026-11-17); the skill texts may not.
 const scriptPaths = (file, line) => (file.endsWith('.mjs') ? line.replace(/\.mxcodr\//g, '') : line);
 const VERDICT = /\bDONE\b/; // the gate's verdict word, in capitals
-// The card codes moved into prose; mxcli's own lint rule names (SEC001, CONV011 ...) and Studio Pro's CE codes may stay.
-const CODE = /\b(?!(?:CE|SEC|CONV|MPR|QUAL|ARCH|DESIGN|MOD|REU|UI|CUSTOM)\d)[A-Z]{2,10}\d{2,3}\b/;
+// The card codes moved into prose; mxcli's own lint rule names (SEC001, CONV011 ...), mx-codr's own lint rules
+// (MXC001 ..., overlay/lint-rules/, since bundle 2026.11.28.1) and Studio Pro's CE codes may stay.
+const CODE = /\b(?!(?:CE|SEC|CONV|MPR|QUAL|ARCH|DESIGN|MOD|REU|UI|CUSTOM|MXC)\d)[A-Z]{2,10}\d{2,3}\b/;
 
 test('the bundle holds the planned skills; requirements-interview installed always since 2026.11.14.2, app-docs since 2026.11.15', () => {
   const names = fs.readdirSync(dir).sort();
   assert.deepEqual(names, [...INSTALLED_SKILLS, ...OPTIONAL_SKILLS].sort());
-  assert.deepEqual([...INSTALLED_SKILLS].sort(), ['app-security', 'durable-tests', 'files-and-images', 'module-structure', 'naming-and-captions', 'reuse-and-snippets', 'spacing-and-layout', 'film-tests', 'java-action-docs', 'requirements-interview', 'app-docs'].sort());
+  assert.deepEqual([...INSTALLED_SKILLS].sort(), ['app-security', 'durable-tests', 'files-and-images', 'module-structure', 'naming-and-captions', 'reuse-and-snippets', 'spacing-and-layout', 'film-tests', 'java-action-docs', 'native-mobile', 'requirements-interview', 'app-docs'].sort());
   assert.deepEqual(OPTIONAL_SKILLS, []);
   assert.ok(!names.includes('test-first-delivery'));
   // film-tests came back in 2026.11.01.16 on the v2 kit: installed, never removed as retired
@@ -94,4 +96,32 @@ test('requirements-interview: numbered captures, promoted by the agent itself in
   assert.match(t, /`\.\/mxcli brain promote <id> -p <app>\.mpr && \.\/mxcli brain promote <id>/, 'promote takes one id: chained');
   assert.doesNotMatch(t, /brain promote <id> <id>/);
   assert.match(t, /node tests\/coverage\.mjs/);
+});
+
+// 2026-12-04 (DeepSeek, Qwen 4): `default ''` compared with '' in a microflow, and a microflow-sourced list that kept
+// deleted rows after a button's microflow; ./mxcodr-live check and exec say both too (translator scriptNotes)
+test('naming-and-captions says an empty String default is no default; spacing-and-layout says which list source refreshes', () => {
+  const read = s => fs.readFileSync(path.join(dir, s, 'SKILL.md'), 'utf8').replace(/\s+/g, ' ');
+  assert.match(read('naming-and-captions'), /`default ''` on a String attribute is no default: a new object's attribute starts empty \(null\) and `\$Obj\/Attr = ''` is false\. Compare with `empty`, or give a non-empty default\./);
+  const layout = read('spacing-and-layout');
+  assert.match(layout, /\*\*A list that must change after an action is sourced from the database or an association\*\*, which refreshes; a microflow source runs only when the page opens/);
+  // the totals tile and the chart rows stay fed by a microflow: the new line is for lists that change after an action
+  assert.match(layout, /a data view fed by a microflow/);
+});
+
+// 2026-12-04 (Qwen 4's own session feedback): an old grid's built-in buttons expected on a Data grid 2, and selectors on
+// substrings, link roles and translated text
+test('spacing-and-layout: only the old Data grid has New/Edit/Delete built in; mendix-dom has the selectors that last', () => {
+  const layout = fs.readFileSync(path.join(dir, 'spacing-and-layout', 'SKILL.md'), 'utf8').replace(/\s+/g, ' ');
+  assert.match(layout, /\*\*Only the old Data grid comes with New, Edit and Delete buttons\.\*\* A legacy grid \(`-- Forms\$DataGrid` in DESCRIBE\) has them in its control bar; a Data grid 2 \(every `datagrid` you write\) has none\./);
+  assert.match(layout, /`ACT_Order_EditSelected\(Order = \$OrderOverview_OrdersGrid\)`/);
+  assert.match(layout, /`create object Sales\.Order then show page Sales\.Order_NewEdit`/);
+  const dom = fs.readFileSync(path.join(dir, 'durable-tests', 'reference', 'mendix-dom.md'), 'utf8');
+  assert.match(dom, /^## Selectors that last$/m);
+  assert.match(dom, /`getByText\('Paid', \{ exact: true \}\)` or `:text-is\("Paid"\)`/);
+  assert.match(dom, /role `menuitem`, not `link`/);
+  assert.match(dom, /never by its visible text/);
+  // no second row for what the file already says (fillInput then Tab, .mx-name-, the navigation tree)
+  assert.equal(dom.match(/\[`fillInput`\]/g).length, 1);
+  assert.equal(dom.match(/\.mx-navigationtree a/g).length, 1);
 });

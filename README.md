@@ -3,13 +3,13 @@
 **Your AI agent builds the Mendix app. mx-codr gives it the rules, skills and tests to build it well.**
 
 mx-codr v2 is a small installer. You run it once in a Mendix app. From then on the coding agent that
-works in the app reads one always-on rule file, finds eleven skills next to mxcli's own, and gets a
+works in the app reads one always-on rule file, finds twelve skills next to mxcli's own, and gets a
 starter Playwright test kit. One thing runs while the agent builds, in Claude Code only: the **skill gate**
 (two hooks in the app's `.claude/settings.local.json`) refuses a model change or a test file until the agent
 has read the project skill for it whole (since 2026.11.18.6 the gate script also understands Codex, which the Studio Pro extension wires up). `MXCODR_SKILL_GATE=0` switches it off. There is no other gate and
 no other refusal.
 
-The bundle is **2026.11.21.6**, pinned to [mxcli](https://github.com/mendixlabs/mxcli) 0.32.0.
+The bundle is **2026.12.04.1**, pinned to [mxcli](https://github.com/mendixlabs/mxcli) 0.35.0.
 
 ## What you get
 
@@ -19,10 +19,13 @@ The bundle is **2026.11.21.6**, pinned to [mxcli](https://github.com/mendixlabs/
   prove a refusal as the wrong role, run the whole suite once at the end, show a table "requirement -> test
   that asserts it"; then the project-brain rule (requirements `R<n>` and decisions `D<n>` in `docs/brain/`,
   which the installer creates with `mxcli brain init`).
-- **Eleven skills**: `durable-tests`, `app-security`, `spacing-and-layout`, `naming-and-captions`,
+- **Twelve skills**: `durable-tests`, `app-security`, `spacing-and-layout`, `naming-and-captions`,
   `module-structure`, `reuse-and-snippets`, `files-and-images`, `java-action-docs`, `film-tests`,
-  `requirements-interview` (ask before a bigger request, then numbered requirements) and `app-docs` (the app's
-  documentation as one HTML page, on request, kept current after every turn that changed the model).
+  `requirements-interview` (ask before a bigger request, then numbered requirements), `app-docs` (the app's
+  documentation as one HTML page, on request, kept current after every turn that changed the model) and
+  `native-mobile` (since 2026.11.25.1: native phone apps, their layouts, widgets, sign-in and what a test can prove).
+- **Its own lint rules** (since 2026.11.28.1) in `.claude/lint-rules/mxcodr_*.star`, beside mxcli's: MXC001
+  warns about a decision caption that asks the opposite of what its expression tests.
 - **A starter test kit** in `tests/` (`mx.ts`, `mx.teardown.ts`, `playwright.config.ts`, `package.json`):
   sign-in and sign-out that never leak a session, grid and form helpers, OQL checks, and a teardown that
   prints `sessions left: N`. Missing files are written; a kit file an earlier install wrote and nobody edited

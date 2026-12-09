@@ -1,5 +1,6 @@
 // The installer's port probe (overlay/lib/ports.mjs), used by the --boot smoke boot to pick its ports. 2026-11-16: a
 // bind on 127.0.0.1 alone called a port free while `python -m http.server` held *:<port> on macOS.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import net from 'node:net';

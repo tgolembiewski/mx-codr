@@ -2,6 +2,7 @@
 // install's agents as the default, --agent adds, removal only when chosen, a note when nothing was asked, and a
 // start line per agent in the summary. A Pi session once ran without the harness because the install defaulted
 // to Claude Code without saying so.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

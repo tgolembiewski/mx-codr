@@ -1,5 +1,6 @@
 // Live mode (the Studio Pro extension): skills switched off in the Rules tab (lib/skilloff.mjs) leave the rule texts
 // and wait in .mxcodr/skills-off/. The other live texts: live.test.mjs.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -20,7 +21,7 @@ test('skillsOff: the section naming the skills loses their lines, the format che
     assert.doesNotMatch(t, /`app-security`|`files-and-images`/);
     assert.match(t, /\n- `naming-and-captions`: [^\n]*\n- `spacing-and-layout`: [^\n]*\n- `java-action-docs`: /, 'the lines around them stay, in order');
     assert.match(t, /^# Read the project skill before you build its part\n[\s\S]*`\.ai-context\/skills\/`/);
-    const none = ruleText('.claude/skills', undefined, { live, coverage, skillsOff: ['durable-tests', 'app-security', 'spacing-and-layout', 'naming-and-captions', 'module-structure', 'files-and-images', 'java-action-docs', 'requirements-interview'] });
+    const none = ruleText('.claude/skills', undefined, { live, coverage, skillsOff: ['durable-tests', 'app-security', 'spacing-and-layout', 'naming-and-captions', 'module-structure', 'files-and-images', 'java-action-docs', 'native-mobile', 'requirements-interview'] });
     assert.deepEqual(checkRule(none), []);
     assert.doesNotMatch(none, /# Read the project skill|skill gate/, 'no skill left: the section goes');
     assert.match(none, /^# Keep your checks as tests\n/);
@@ -30,7 +31,7 @@ test('skillsOff: the section naming the skills loses their lines, the format che
   assert.equal(liveRuleWithoutSkills(live, []), live);
   const l = liveRuleWithoutSkills(live, ['film-tests', 'durable-tests']);
   assert.doesNotMatch(l, /A film of a test|film-tests|`durable-tests`/);
-  assert.match(l, /set one yourself \(a random one in/);
+  assert.match(l, /set one\n  yourself \(with `\.\/mxcodr-live exec` on every demo user/);
   assert.match(l, /- Microflow tests: /, 'the next bullet stays');
 });
 

@@ -1,6 +1,7 @@
 // signOut's branches in the kit's tests/mx.ts, run without an app or a browser: the TypeScript is stripped by
 // Node itself (node:module stripTypeScriptTypes, Node >= 22.13), @playwright/test and node:child_process are
 // swapped for fakes, and a fake page records what signOut asks of the browser and the server.
+import './temp-root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -43,8 +44,8 @@ const kit = skip ? null : await loadKit();
 // A page that shows the app (window.mx) or the login form, with the session cookie and the server answers given.
 // guest: the app lets anonymous users in (project security off, or a guest role), so mx.logout() ends the session
 // and the app it reloads at once starts a new anonymous one (measured on Mendix 11.12.1); s.alive counts the
-// page's sessions on the server.
-function fakePage({ app = true, login = !app, cookie = true, sessionToken, url = 'http://127.0.0.1:8080/p/x', guest = false } = {}) {
+// page's sessions on the server; onLogout runs when a logout POST ends the page's session.
+function fakePage({ app = true, login = !app, cookie = true, sessionToken, url = 'http://127.0.0.1:8080/p/x', guest = false, onLogout = () => {} } = {}) {
   const s = { calls: [], waits: [], login, home: app, cookie, alive: cookie ? 1 : 0 };
   const appWindow = () => ({ mx: { logout: () => {
     s.calls.push('mx.logout'); s.alive--;
@@ -73,7 +74,7 @@ function fakePage({ app = true, login = !app, cookie = true, sessionToken, url =
       storageState: async () => ({ cookies: s.cookie ? [{ name: 'XASSESSIONID', value: 'x' }] : [] }),
       post: async (u, o) => {
         s.calls.push(`POST ${u} ${o.data.action}${o.headers['x-csrf-token'] ? ' ' + o.headers['x-csrf-token'] : ''}`);
-        if (o.data.action === 'logout') { assert.deepEqual(o.data.params, {}, 'logout needs params, else 560'); if (o.headers['x-csrf-token'] && s.cookie) s.alive--; s.cookie = false; }
+        if (o.data.action === 'logout') { assert.deepEqual(o.data.params, {}, 'logout needs params, else 560'); if (o.headers['x-csrf-token'] && s.cookie) { s.alive--; onLogout(); } s.cookie = false; }
         return { json: async () => (o.data.action === 'get_session_data' && sessionToken ? { csrftoken: sessionToken } : {}) };
       },
     },
@@ -159,6 +160,62 @@ test('session check: a clean test passes; the next test in the same block reuses
   assert.equal(globalThis.oqlCalls, 3, 'one read: the last test\'s after is this one\'s before');
   await run(info('other block', 'C'));
   assert.equal(globalThis.oqlCalls, 5, 'a new describe block may have run beforeAll: read before again');
+});
+
+// The kit's `context` fixture, driven in Playwright's order: sessionCheck set up, context set up, the test and its
+// hooks, context torn down (its pages still open), sessionCheck torn down. A fake context lists its pages. A kit
+// without that fixture runs the check alone, so these tests fail on its verdict, not on a missing function.
+const contextFixture = kit?.test.fixtures.context;
+const runInContext = (testInfo, pages, body = () => {}) => check({}, async () => {
+  if (!contextFixture) return body();
+  await contextFixture({ context: { pages: () => pages, request: pages[0].request } }, async () => { await body(); });
+}, testInfo);
+const endSession = id => () => { globalThis.oqlRows = globalThis.oqlRows.filter(r => r.ID !== id); };
+async function logged(fn) {
+  const lines = [], log = console.log;
+  console.log = (...a) => lines.push(a.join(' '));
+  try { await fn(); } finally { console.log = log; }
+  return lines;
+}
+
+test('session check: guest sessions a test left (no sign-in) are ended by the kit, and the test passes', { skip }, async () => {
+  globalThis.oqlRows = [{ ID: '1', UserName: 'kept' }];
+  globalThis.oqlCalls = 0;
+  // an app page of a guest app (Anonymous_<uuid>), and a page on about:blank whose context still holds a session without a user
+  const page = fakePage({ guest: true, onLogout: endSession('2') });
+  const lines = await logged(() => runInContext(info('plays a game', 'G'), [page], () => {
+    globalThis.oqlRows.push({ ID: '2', UserName: 'Anonymous_0ef47d45-1a2b-4c3d-8e9f-001122334455' });
+  }));
+  assert.deepEqual(page.calls, ['goto about:blank', 'POST /xas/ logout T-signin'], 'signed out as signOut does');
+  assert.equal(globalThis.oqlCalls, 3, 'before, after, and the recount');
+  assert.deepEqual(lines, ['"plays a game": the kit ended 1 guest session(s) the test left (no sign-in)']);
+  const blank = fakePage({ app: false, sessionToken: 'T-read', url: 'about:blank', onLogout: endSession('3') });
+  await logged(() => runInContext(info('closed its tab', 'G2'), [blank], () => { globalThis.oqlRows.push({ ID: '3' }); }));
+  assert.deepEqual(blank.calls, ['POST /xas/ get_session_data', 'POST /xas/ logout T-read'], 'no app page: the context\'s cookie is logged out, no 20 s wait');
+  assert.deepEqual(blank.waits, []);
+});
+
+test('session check: a signed-in user\'s leaked session still fails the test, and the kit ends nothing', { skip }, async () => {
+  globalThis.oqlRows = [{ ID: '1', UserName: 'kept' }];
+  globalThis.oqlCalls = 0;
+  const page = fakePage();
+  await kit.signIn(page, 'u', '.home', 'p');
+  page.calls.length = 0;
+  await assert.rejects(runInContext(info('forgets signOut', 'S'), [page], () => {
+    globalThis.oqlRows.push({ ID: '2', UserName: 'alice' }, { ID: '3', UserName: 'Anonymous_0ef47d45' });
+  }), /"forgets signOut" left 2 session\(s\) alive on the server, user\(s\): alice, Anonymous_0ef47d45\. End a browser session with signOut\(page\) in test\.afterEach/);
+  assert.deepEqual(page.calls, [], 'not signed out by the kit: a signed-in session is the test\'s to end');
+  assert.equal(globalThis.oqlCalls, 2, 'before and after, as before');
+});
+
+test('session check: a guest session the kit cannot end fails the test, naming it a guest session and the line to add', { skip }, async () => {
+  globalThis.oqlRows = [{ ID: '1', UserName: 'kept' }];
+  globalThis.oqlCalls = 0;
+  const page = fakePage({ guest: true }); // its logout ends nothing on the server (the row stays)
+  await assert.rejects(
+    logged(() => runInContext(info('the board shows', 'N'), [page], () => { globalThis.oqlRows.push({ ID: '2', UserName: 'Anonymous_0ef47d45-aa' }); })),
+    /"the board shows" left 1 guest session\(s\) alive on the server \(no sign-in\), user\(s\): Anonymous_0ef47d45-aa, and the kit could not end them\. Add test\.afterEach\(async \(\{ page \}\) => signOut\(page\)\);/);
+  assert.equal(globalThis.oqlCalls, 3);
 });
 
 test('session check: when oql cannot read the app the check is off, and the test is not failed for it', { skip }, async () => {

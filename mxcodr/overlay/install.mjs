@@ -1,11 +1,11 @@
 // The mx-codr installer (harness v2, skills only). install.sh runs it from the bundle:
-//   node overlay/install.mjs <app folder> [--db hsqldb|postgres] [--agent claude,cursor,codex,opencode,pi] [--remove-agent <name>] [--coverage | --no-coverage] [--theme <name>] [--yes] [--boot] [--request <file>] [--no-app]
+//   node overlay/install.mjs <app folder> [--db hsqldb|postgres] [--agent claude,cursor,codex,opencode,pi] [--remove-agent <name>] [--coverage | --no-coverage] [--own-model | --no-own-model] [--theme <name>] [--yes] [--boot] [--request <file>] [--no-app]
 // A folder with no .mpr first gets a new Mendix app (mxcli new; MX_VERSION, APP_NAME), unless --no-app.
 // It installs one thing that runs while the agent builds, Claude Code's skill gate (lib/skill-gate.mjs: hooks in
 // .claude/settings.local.json that refuse a model write or a test file until its project skill was read), and: the pinned mxcli, MxBuild and the runtime cached,
 // the database chosen, mxcli's own skills refreshed, one always-on rule file per agent (asked on a terminal,
 // --agent adds one to the last install's, --remove-agent takes one out), our skills beside
-// mxcli's, a starter test kit in tests/ (absent files, and files unedited since an earlier install), tests/film.mjs (always), the app's look when one is chosen (theme/ only),
+// mxcli's, a starter test kit in tests/ (absent files, and files unedited since an earlier install), tests/film.mjs (always), our lint rules in .claude/lint-rules/mxcodr_*.star (always), the app's look when one is chosen (theme/ only),
 // .mxcodr/theme.mjs to change it later, and .mxcodr/installed.json (+ .mxcodr/bin/mxcli when it had to download mxcli).
 // With coverage on (asked on a terminal, or --coverage) the agent is held to a test per numbered requirement:
 // lib/coverage.mjs says what changes; off installs exactly what it did before. Run it again to
@@ -36,6 +36,7 @@ import { copySkills } from './install/skills-copy.mjs';
 import { installSkillGate } from './install/skill-gate-install.mjs';
 import { copyTestKit } from './install/test-kit.mjs';
 import { copyFilm } from './install/film-copy.mjs';
+import { copyLintRules } from './install/lint-rules-copy.mjs';
 import { PLAN_DIR, copyCoverage, coverageOff } from './install/coverage-copy.mjs';
 import { initBrain } from './install/brain.mjs';
 import { upgradeCleanup } from './install/upgrade.mjs';
@@ -51,6 +52,7 @@ export { copySkills } from './install/skills-copy.mjs';
 export { SKILL_GATE, installSkillGate } from './install/skill-gate-install.mjs';
 export { TEST_KIT, PLAYWRIGHT, lfText, kitHash, kitShipped, copyTestKit } from './install/test-kit.mjs';
 export { FILM, copyFilm } from './install/film-copy.mjs';
+export { LINT_RULES_DIR, OUR_LINT_RULE, copyLintRules } from './install/lint-rules-copy.mjs';
 export { COVERAGE, PLAN_DIR, copyCoverage, coverageOff } from './install/coverage-copy.mjs';
 export { initBrain } from './install/brain.mjs';
 export { stripOurs, upgradeCleanup } from './install/upgrade.mjs';
@@ -61,28 +63,30 @@ async function main() {
   const { app, opt, run, live, mprsHere, newApp, foot, prev } = start(argv);
   const { db, picked, cov, choice } = await takeChoices({ argv, opt, app, prev });
   const { agents } = picked;
+  // the "Own model" switch (lib/ownmodel.mjs): --own-model / --no-own-model, else the last install's choice, else off
+  const ownModel = argv.includes('--own-model') ? true : argv.includes('--no-own-model') ? false : prev.ownModel === true;
 
   // the bar's steps, counted up front (v1: a plan one short pushed the bar past 100%)
-  ui.plan(15 + (newApp ? 1 : 0) + (cov.on ? 1 : 0) + (opt('--request') ? 1 : 0) + (argv.includes('--boot') ? 1 : 0));
+  ui.plan(16 + (newApp ? 1 : 0) + (cov.on ? 1 : 0) + (opt('--request') ? 1 : 0) + (argv.includes('--boot') ? 1 : 0));
   const warnings = [];
   const warn = s => { ui.note(s); warnings.push(s); };
   const lastLine = r => `${r.stderr || ''}\n${r.stdout || ''}`.trim().split('\n').filter(Boolean).pop() || `exit ${r.status}`;
   const { found, mxcli, mpr, dbName } = await mxcliAndApp({ app, prev, foot, live, newApp, mprsHere });
   const themeResult = showChoices({ app, mpr, db, dbName, agents, picked, choice, run, mxcli, warn });
   await cacheMendix({ live, mxcli, mpr, db, dbName, warn, lastLine });
-  const { ruleTargets, skills, skillDirs, kit, brain } = installFiles({ app, agents, cov, prev, mpr, run, mxcli, warn });
+  const { ruleTargets, skills, skillDirs, kit, brain } = installFiles({ app, agents, cov, prev, mpr, run, mxcli, warn, ownModel });
   await refreshMxcliSkills({ live, mxcli, warn, lastLine });
-  const { request } = await recordInstall({ app, opt, foot, mxcli, db, dbName, agents, skills, cov, kit, themeResult, prev });
+  const { request } = await recordInstall({ app, opt, foot, mxcli, db, dbName, agents, skills, cov, kit, themeResult, prev, ownModel });
   await smokeBoot({ argv, db, dbName, live, run, mxcli, mpr, lastLine });
   summary({ app, mpr, newApp, mxcli, downloaded: !found, ruleTargets, skillDirs, kit, theme: themeResult.theme, db, dbName, request, warnings, agents, picked, coverage: cov.on, brain });
 }
 
 // The folder, the tools runner and the last install's record: what every later phase reads.
 function start(argv) {
-  const app = argv[0] && !argv[0].startsWith('--') ? path.resolve(argv.shift()) : die('usage: node install.mjs <app folder> [--db hsqldb|postgres] [--agent claude] [--remove-agent <name>] [--coverage | --no-coverage] [--theme <name>] [--yes] [--boot] [--request <file>] [--no-app]');
+  const app = argv[0] && !argv[0].startsWith('--') ? path.resolve(argv.shift()) : die('usage: node install.mjs <app folder> [--db hsqldb|postgres] [--agent claude] [--remove-agent <name>] [--coverage | --no-coverage] [--own-model | --no-own-model] [--theme <name>] [--yes] [--boot] [--request <file>] [--no-app]');
   const opt = k => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : undefined; };
   const env = { ...process.env, MXCLI_QUIET: '1' };
-  const run = (cmd, args, o = {}) => spawnSync(cmd, args, { encoding: 'utf8', cwd: app, env, timeout: o.timeout || 600000, stdio: 'pipe' });
+  const run = (cmd, args, o = {}) => spawnSync(cmd, args, { encoding: 'utf8', cwd: app, env, timeout: o.timeout || 600000, stdio: 'pipe', windowsHide: true });
   // the slow tools run without blocking, so the bar keeps its elapsed time moving and shows their phases
   const live = (cmd, args, o = {}) => { const stop = ui.live(); return runLive(cmd, args, { cwd: o.cwd || app, env, timeout: o.timeout || 600000, onLine: ui.toolLine }).finally(stop); };
   if (Number(process.versions.node.split('.')[0]) < 20) die(`Node ${process.versions.node}; the installer needs Node 20 or later`);
@@ -188,14 +192,14 @@ async function cacheMendix({ live, mxcli, mpr, db, dbName, warn, lastLine }) {
   ui.done('runtime', `cached (${db})`);
 }
 
-function installFiles({ app, agents, cov, prev, mpr, run, mxcli, warn }) {
+function installFiles({ app, agents, cov, prev, mpr, run, mxcli, warn, ownModel = false }) {
   // 4-6. the earlier bundles' files out, then our rule file and skills in
   for (const line of upgradeCleanup(app)) ui.note(`removed ${line}`);
   ui.begin('installing the session rule');
-  let ruleLines; try { ruleLines = writeRules(app, agents, { coverage: cov.on }); } catch (e) { die(`the rule file failed its format check: ${e.message}`); }
+  let ruleLines; try { ruleLines = writeRules(app, agents, { coverage: cov.on, ownModel }); } catch (e) { die(`the rule file failed its format check: ${e.message}`); }
   const ruleTargets = [];
   for (const line of ruleLines) { const m = /^rule (?:file|text) -> (\S+)/.exec(line); if (m) ruleTargets.push(m[1]); }
-  ui.done('session rule', `${ruleTargets.length} ${ui.i.arrow} ${ruleTargets.join(', ') || 'none'}`);
+  ui.done('session rule', `${ruleTargets.length} ${ui.i.arrow} ${ruleTargets.join(', ') || 'none'}${ownModel ? ' (own model: no syntax look-up before writing)' : ''}`);
   for (const line of ruleLines) if (!/^rule (?:file|text) -> /.test(line)) ui.note(/\s/.test(line) ? line : `removed ${line} (no agent that reads it was chosen)`);
   ui.begin('installing skills');
   const skills = skillsFor({ coverage: cov.on });
@@ -214,6 +218,9 @@ function installFiles({ app, agents, cov, prev, mpr, run, mxcli, warn }) {
   for (const line of kit.lines) if (!line.startsWith('test kit -> ') && !(!changed.length && line.startsWith('test kit: kept '))) ui.note(line);
   ui.begin('installing the film recorder');
   ui.done('film recorder', `1 ${ui.i.arrow} ${copyFilm(app)} (written on every install; the film-tests skill says how to use it)`);
+  ui.begin('installing the lint rules');
+  const lint = copyLintRules(app);
+  ui.done('lint rules', `${lint.length} ${ui.i.arrow} ${lint.join(', ')} (beside mxcli's, run by mxcli lint and report)`);
   // the project brain on every install (owner contract 2026-11-14): the agent captures requirements, open questions
   // and findings into it with or without coverage; docs/brain/ is the app's and is never overwritten or removed
   ui.begin('creating the project brain');
@@ -241,9 +248,9 @@ async function refreshMxcliSkills({ live, mxcli, warn, lastLine }) {
   else { ui.done('mxcli skills', 'not refreshed'); warn(`mxcli init --sync-skills failed: ${lastLine(sync)}`); }
 }
 
-async function recordInstall({ app, opt, foot, mxcli, db, dbName, agents, skills, cov, kit, themeResult, prev }) {
+async function recordInstall({ app, opt, foot, mxcli, db, dbName, agents, skills, cov, kit, themeResult, prev, ownModel = false }) {
   // installed.json: what a later person-run report or gate would read, nothing else
-  const inst = { bundle: BUNDLE, mxcli: { path: mxcli, version: PIN }, db, ...(db === 'postgres' ? { dbName } : {}), agents, skills, ...coverageRecord(cov), testKit: kit.ours, ...(kit.edited.length ? { testKitEdited: kit.edited } : {}), theme: themeResult.theme, requests: prev.requests || {} };
+  const inst = { bundle: BUNDLE, mxcli: { path: mxcli, version: PIN }, db, ...(db === 'postgres' ? { dbName } : {}), agents, skills, ...coverageRecord(cov), testKit: kit.ours, ...(kit.edited.length ? { testKitEdited: kit.edited } : {}), theme: themeResult.theme, ...(ownModel ? { ownModel: true } : {}), requests: prev.requests || {} };
   let request = null;
   if (opt('--request')) {
     ui.begin('saving the request');
